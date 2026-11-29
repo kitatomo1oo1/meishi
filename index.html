@@ -688,6 +688,20 @@ nav.tabs button{font-size:11px;font-weight:500;letter-spacing:.08em}
 .flipper .back{border-radius:6px}
 .flipper .qrtxt b{font-size:14px;font-weight:500}
 .flipper .qrtxt span{font-size:11px}
+
+/* STカンパニーの名刺：筆で ST2 を描く演出（合格した動画 GSAP 試作3 と同じ動きを約3.5秒に縮めた） */
+.brush-op{position:fixed;inset:0;z-index:100;cursor:pointer;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 42% 38%, #FFFEFA 0%, #F5F1E8 52%, #E2DCCD 100%)}
+.brush-op .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.055;mix-blend-mode:multiply}
+.brush-op .paper{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;opacity:.5}
+.brush-op .far{position:absolute;border-radius:50%;filter:blur(60px)}
+.brush-op .far1{width:120vmin;height:120vmin;left:-25vmin;top:-30vmin;background:rgba(255,255,255,.85)}
+.brush-op .far2{width:130vmin;height:100vmin;right:-40vmin;bottom:-38vmin;background:rgba(196,182,152,.30)}
+.brush-op .cam{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 42%}
+.brush-op .tilt{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 46%}
+.brush-op .shadow{position:absolute;left:50%;top:62%;width:min(52vmin,300px);height:min(7vmin,40px);transform:translate(-50%,-50%);background:radial-gradient(ellipse at center, rgba(70,55,30,.20) 0%, rgba(70,55,30,0) 70%);filter:blur(5px)}
+.brush-op .bl{position:absolute;left:50%;top:46%;width:min(64vw,300px);transform:translate(-50%,-50%);overflow:visible;will-change:transform}
+.brush-op .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0;background:linear-gradient(105deg, transparent 38%, rgba(255,250,235,.95) 50%, transparent 62%);background-size:260% 100%;background-position:120% 0}
+.brush-op .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 85% at 50% 45%, transparent 55%, rgba(90,75,50,.18) 100%)}
 </style>
 </head>
 <body>
@@ -3758,6 +3772,87 @@ function logoMark(draw, c, onDark){
   return svg;
 }
 
+/* STカンパニーの名刺：筆で ST2 を描く演出。描き終わり（または押した時）に onEnd(ov, svg) を呼ぶ。その後の収め方は呼ぶ側 */
+function brushIntro(onEnd, parent){
+  const NS = 'http://www.w3.org/2000/svg', L = ST2_LOGO;
+  const mk = (tag, at, kids) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (kids || []).forEach(x => e.append(x)); return e; };
+  const shapes = () => L.p.slice(0, 5).map(x => mk('path', {d:x[1], fill:x[0]}));
+  const pS = mk('path', {d:'M 82.4 33.9 A 31.4 23.4 0 0 0 55.1 21.2 A 31.4 23.4 0 0 0 23.7 44.6 A 31.4 23.4 0 0 0 55.1 68.0 A 33.6 25.4 0 0 1 88.7 93.4 A 33.6 25.4 0 0 1 55.1 118.8 A 33.6 25.4 0 0 1 25.4 106.6', fill:'none', stroke:'#fff', 'stroke-width':'9', 'stroke-linecap':'round'});
+  const pT1 = mk('path', {d:'M 94 21.2 L 174 21.2', fill:'none', stroke:'#fff', 'stroke-width':'9'});
+  const pT2 = mk('path', {d:'M 134 18 L 134 122', fill:'none', stroke:'#fff', 'stroke-width':'9'});
+  const uid = 'b' + Math.random().toString(36).slice(2, 7);
+  const mA = {maskUnits:'userSpaceOnUse', x:'-20', y:'-20', width:'260', height:'220'};
+  const defs = mk('defs', {}, [
+    mk('mask', Object.assign({id:uid + 'mS'}, mA), [pS]),
+    mk('mask', Object.assign({id:uid + 'mT'}, mA), [pT1, pT2]),
+    mk('clipPath', {id:uid + 'cS'}, [mk('rect', {x:0, y:0, width:94, height:135})]),
+    mk('clipPath', {id:uid + 'cT'}, [mk('rect', {x:94, y:0, width:80, height:135})]),
+    mk('clipPath', {id:uid + 'cC'}, [mk('rect', {x:0, y:135, width:208, height:44})]),
+    mk('radialGradient', {id:uid + 'g'}, [mk('stop', {offset:'0', 'stop-color':'#FFF6DC', 'stop-opacity':'1'}), mk('stop', {offset:'.35', 'stop-color':'#F3D58A', 'stop-opacity':'.55'}), mk('stop', {offset:'1', 'stop-color':'#F3D58A', 'stop-opacity':'0'})])
+  ]);
+  const gS = mk('g', {mask:'url(#' + uid + 'mS)'}, [mk('g', {'clip-path':'url(#' + uid + 'cS)'}, shapes())]);
+  const gT = mk('g', {mask:'url(#' + uid + 'mT)'}, [mk('g', {'clip-path':'url(#' + uid + 'cT)'}, shapes())]);
+  const dot = mk('g', {opacity:'0'}, [mk('path', {d:L.p[5][1], fill:L.p[5][0]})]);
+  const co = mk('g', {'clip-path':'url(#' + uid + 'cC)', opacity:'0'}, shapes());
+  const ring = mk('circle', {cx:'183.5', cy:'115.5', r:'4.5', fill:'none', stroke:'#1a1a1a', 'stroke-width':'.35', opacity:'0'});
+  const tip = mk('circle', {r:'5.5', fill:'url(#' + uid + 'g)', opacity:'0', style:'mix-blend-mode:screen'});
+  const svg = mk('svg', {class:'bl', viewBox:'0 0 ' + L.w + ' ' + L.h, role:'img', 'aria-label':'STカンパニー'}, [defs, gS, gT, dot, co, ring, tip]);
+  const grain = document.createElement('canvas'); grain.className = 'grain'; grain.width = grain.height = 270;
+  { const x = grain.getContext('2d'), d = x.createImageData(270, 270); let sd = 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < d.data.length; i += 4){ const v = 200 + r() * 55; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; } x.putImageData(d, 0, 0); }
+  const paper = mk('svg', {class:'paper'}, [mk('filter', {id:uid + 'rel', x:'0', y:'0', width:'100%', height:'100%'}, [
+      mk('feTurbulence', {type:'fractalNoise', baseFrequency:'0.85', numOctaves:'3', seed:'4', result:'n'}),
+      mk('feDiffuseLighting', {in:'n', surfaceScale:'1.4', 'lighting-color':'#FFFBF2', diffuseConstant:'1.12'}, [mk('feDistantLight', {azimuth:'225', elevation:'52'})])]),
+    mk('rect', {width:'100%', height:'100%', filter:'url(#' + uid + 'rel)'})]);
+  const far1 = el('div', {class:'far far1'}), far2 = el('div', {class:'far far2'}), shadow = el('div', {class:'shadow'}), tilt = el('div', {class:'tilt'}, shadow, svg);
+  const sheen = el('div', {class:'sheen'});
+  const ov = el('div', {class:'brush-op', 'aria-hidden':'true'}, grain, paper, far1, far2, el('div', {class:'cam'}, tilt), sheen, el('div', {class:'vig'}));
+  (parent || document.body).append(ov);
+  const P = [pS, pT1, pT2].map(p => { const n = p.getTotalLength(); p.style.strokeDasharray = n + ' ' + n; p.style.strokeDashoffset = n; return {p, n}; });
+  const E = {
+    io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+    out: t => 1 - (1 - t) * (1 - t),
+    sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+    back: t => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+  };
+  const seg = (t, a, d, e) => e(Math.max(0, Math.min(1, (t - a) / d)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const DUR = 3.3;   // 描き終わりまで。収める動きを足して約3.5秒
+  let raf = 0, t0 = 0, finished = false;
+  function frame(t){
+    const k = seg(t, 0, 2.9, E.out);   // 少し寝かせて奥にある所から、起き上がって正面へ
+    tilt.style.transform = 'rotateX(' + lerp(18, 0, k).toFixed(2) + 'deg) rotateY(' + lerp(-9, 0, k).toFixed(2) + 'deg) translateZ(' + lerp(-90, 0, k).toFixed(1) + 'px)';
+    shadow.style.transform = 'translate(-50%,-50%) scale(' + lerp(1.25, 1, k).toFixed(3) + ',' + lerp(1.6, 1, k).toFixed(3) + ')'; shadow.style.opacity = lerp(.45, 1, k).toFixed(3);
+    const f = seg(t, 0, 3.5, E.sine);
+    far1.style.transform = 'translate(' + lerp(-30, 20, f).toFixed(1) + 'px,' + lerp(-20, 10, f).toFixed(1) + 'px)';
+    far2.style.transform = 'translate(' + lerp(30, -25, f).toFixed(1) + 'px,' + lerp(20, -10, f).toFixed(1) + 'px)';
+    const b = seg(t, 0, .9, E.out);   // ピント：少しぼけた所から合っていく
+    svg.style.filter = 'blur(' + lerp(2.6, 0, b).toFixed(2) + 'px) drop-shadow(0 ' + lerp(11, 7, b).toFixed(1) + 'px ' + lerp(11, 8, b).toFixed(1) + 'px rgba(60,46,25,' + lerp(.08, .13, b).toFixed(3) + ')) drop-shadow(0 1px 1px rgba(60,46,25,' + lerp(.06, .10, b).toFixed(3) + '))';
+    const pr = [seg(t, .2, 1.05, E.io), seg(t, 1.13, .42, E.io), seg(t, 1.4, .47, E.io)];   // S → T の横 → T の縦
+    let on = null;
+    P.forEach((q, i) => { q.p.style.strokeDashoffset = (q.n * (1 - pr[i])).toFixed(2); if (pr[i] > .002 && pr[i] < .998) on = {q, v:pr[i]}; });
+    if (on){ const pt = on.q.p.getPointAtLength(on.q.n * on.v); tip.setAttribute('cx', pt.x); tip.setAttribute('cy', pt.y); tip.setAttribute('opacity', Math.min(1, Math.sin(on.v * Math.PI) * 1.6).toFixed(3)); }
+    else tip.setAttribute('opacity', '0');
+    const dk = seg(t, 1.85, .4, E.back);   // 点が置かれ、紙へ薄い輪が広がる
+    dot.setAttribute('opacity', seg(t, 1.85, .4, E.out).toFixed(3));
+    dot.setAttribute('transform', 'translate(183.5 115.5) scale(' + lerp(.6, 1, dk).toFixed(3) + ') translate(-183.5 -115.5)');
+    const rk = seg(t, 1.88, .7, E.out);
+    ring.setAttribute('r', lerp(4.5, 15, rk).toFixed(2)); ring.setAttribute('opacity', t < 1.88 ? '0' : lerp(.32, 0, rk).toFixed(3));
+    const ck = seg(t, 2.05, .5, E.out);   // COMPANY
+    co.setAttribute('opacity', ck.toFixed(3)); co.setAttribute('transform', 'translate(0 ' + lerp(4, 0, ck).toFixed(2) + ')');
+    sheen.style.opacity = (t < 2.35 ? 0 : t < 2.52 ? lerp(0, .6, (t - 2.35) / .17) : t < 2.9 ? .6 : lerp(.6, 0, Math.min(1, (t - 2.9) / .22))).toFixed(3);   // 斜めの光
+    sheen.style.backgroundPosition = lerp(120, -20, seg(t, 2.35, .72, E.sine)).toFixed(1) + '% 0';
+  }
+  function loop(now){ if (!t0) t0 = now; const t = (now - t0) / 1000; frame(Math.min(t, DUR)); if (t >= DUR) return end(); raf = requestAnimationFrame(loop); }
+  function end(){
+    if (finished) return; finished = true; cancelAnimationFrame(raf); frame(DUR); tip.setAttribute('opacity', '0');
+    onEnd(ov, svg);
+  }
+  ov.addEventListener('click', end);
+  frame(0); raf = requestAnimationFrame(loop);
+  return ov;
+}
+
 /* オープニング：ロゴを大きく描いてから、名刺の位置へ収める */
 function playIntro(c){
   const card = document.querySelector('.stage .card');
@@ -3768,6 +3863,20 @@ function playIntro(c){
   LS.set('introSeen', true);
   target.classList.remove('draw'); target.style.visibility = 'hidden';
   $app.classList.add('pre');
+  if (isSTCard(c)){
+    brushIntro((ov, svg) => {
+      const a = svg.getBoundingClientRect(), b = target.getBoundingClientRect();
+      const dx = (b.left + b.width/2) - (a.left + a.width/2), dy = (b.top + b.height/2) - (a.top + a.height/2), sc = b.width / a.width;
+      $app.classList.remove('pre');
+      svg.style.filter = 'none';
+      svg.animate([{transform:'translate(-50%,-50%)'}, {transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${sc})`}], {duration:850, easing:'cubic-bezier(.7,0,.2,1)', fill:'forwards'});
+      ov.animate([{background:getComputedStyle(ov).background}, {background:'transparent'}], {duration:650, fill:'forwards'});
+      [...ov.children].forEach(ch => { if (!ch.contains(svg)) ch.animate([{opacity:1}, {opacity:0}], {duration:600, fill:'forwards'}); });
+      ov.querySelector('.shadow').animate([{opacity:1}, {opacity:0}], {duration:400, fill:'forwards'});
+      setTimeout(() => { target.style.visibility = ''; ov.remove(); shine(); }, 870);
+    });
+    return;
+  }
   const big = logoMark(true, c, true); big.classList.add('big');
   const r0 = big.querySelector('rect'); if (r0){ r0.setAttribute('fill', 'transparent'); r0.setAttribute('stroke', 'rgba(255,255,255,.55)'); r0.setAttribute('stroke-width', '1.2'); }
   const sparks = Array.from({length:14}, (_, i) => {
@@ -4408,6 +4517,17 @@ function showCard(c, url, opts){
   if (!opts.intro || matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(shine, 350); return; }
   // アプリを開いたときの演出：ロゴを大きく線で描く → 光が広がる → 名刺が回りながら現れる
   stageEl.style.visibility = 'hidden'; hint.style.opacity = '0';
+  if (isSTCard(c)){
+    const bo = brushIntro(o => {
+      o.querySelector('.bl').animate([{transform:'translate(-50%,-50%) scale(1)', opacity:1}, {transform:'translate(-50%,-50%) scale(.8)', opacity:0}], {duration:380, easing:'cubic-bezier(.6,0,.4,1)', fill:'forwards'});
+      o.animate([{opacity:1}, {opacity:0}], {duration:550, delay:120, fill:'forwards'}).onfinish = () => o.remove();
+      stageEl.style.visibility = '';
+      stageEl.animate([{opacity:0, transform:'perspective(1400px) rotateY(-70deg) scale(.6)'}, {opacity:1, transform:'perspective(1400px) rotateY(8deg) scale(1.02)', offset:.75}, {opacity:1, transform:'none'}],
+        {duration:1000, delay:380, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'}).onfinish = () => { shine(); hint.animate([{opacity:0}, {opacity:1}], {duration:500, fill:'forwards'}); };
+    }, ov);
+    bo.style.zIndex = '50';
+    return;
+  }
   const big = logoMark(true, c, true); big.classList.add('big');
   const r0 = big.querySelector('rect'); if (r0){ r0.setAttribute('fill', 'transparent'); r0.setAttribute('stroke', 'rgba(255,255,255,.55)'); r0.setAttribute('stroke-width', '1.2'); }
   const sparks = Array.from({length:16}, () => {

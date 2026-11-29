@@ -701,6 +701,7 @@ nav.tabs button{font-size:11px;font-weight:500;letter-spacing:.08em}
 .brush-op .shadow{position:absolute;left:50%;top:62%;width:min(52vmin,300px);height:min(7vmin,40px);transform:translate(-50%,-50%);background:radial-gradient(ellipse at center, rgba(70,55,30,.20) 0%, rgba(70,55,30,0) 70%);filter:blur(5px)}
 .brush-op .bl{position:absolute;left:50%;top:46%;width:min(64vw,300px);transform:translate(-50%,-50%);overflow:visible;will-change:transform}
 .brush-op .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0;background:linear-gradient(105deg, transparent 38%, rgba(255,250,235,.95) 50%, transparent 62%);background-size:260% 100%;background-position:120% 0}
+.brush-cover{position:fixed;inset:0;z-index:110;background:radial-gradient(ellipse 75% 65% at 42% 38%, #FFFEFA 0%, #F5F1E8 52%, #E2DCCD 100%)}
 .brush-op .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 85% at 50% 45%, transparent 55%, rgba(90,75,50,.18) 100%)}
 </style>
 </head>
@@ -3808,6 +3809,7 @@ function brushIntro(onEnd, parent){
   const sheen = el('div', {class:'sheen'});
   const ov = el('div', {class:'brush-op', 'aria-hidden':'true'}, grain, paper, far1, far2, el('div', {class:'cam'}, tilt), sheen, el('div', {class:'vig'}));
   (parent || document.body).append(ov);
+  setTimeout(() => document.querySelectorAll('.brush-cover').forEach(x => x.remove()), 400);   // 起動の時に先に敷いた紙を、見せる画面が出そろってから外す
   const P = [pS, pT1, pT2].map(p => { const n = p.getTotalLength(); p.style.strokeDasharray = n + ' ' + n; p.style.strokeDashoffset = n; return {p, n}; });
   const E = {
     io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
@@ -5558,6 +5560,11 @@ function renderImport(src, contacts){
   OWNER = true;
   const p = Profile.get();
   if (!p || !Array.isArray(p.cards) || !p.cards.length) return renderSetup();
+  // STカンパニーの名刺で筆の演出が出る時は、先に紙を敷いて、演出の前に名刺と QR の画面が見えないようにする
+  if (LS.get('launchShow', true) && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const c0 = p.cards.find(x => x.id === LS.get('card', '')) || p.cards[0];
+    if (isSTCard(c0)){ const cv = el('div', {class:'brush-cover', 'aria-hidden':'true'}); document.body.append(cv); setTimeout(() => cv.remove(), 6000); }
+  }
   await Profile.save(p);
   renderOwner();
   // アプリを開いたら、名刺を画面いっぱいに（演出つき）

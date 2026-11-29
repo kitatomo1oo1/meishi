@@ -5567,6 +5567,14 @@ function renderImport(src, contacts){
   }
   await Profile.save(p);
   renderOwner();
+  // スマホは、閉じる前の画面の写しを、次に開く時に一瞬見せることがある。筆の演出が出る時は、閉じる時に紙を敷いて、写しを紙にしておく
+  document.addEventListener('visibilitychange', () => {
+    const old = document.querySelector('.leave-cover');
+    if (!document.hidden){ if (old) setTimeout(() => old.remove(), 60); return; }
+    if (old || !LS.get('launchShow', true) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pr = Profile.get(), c1 = pr && pr.cards && (pr.cards.find(x => x.id === LS.get('card', '')) || pr.cards[0]);
+    if (c1 && isSTCard(c1)) document.body.append(el('div', {class:'brush-cover leave-cover', 'aria-hidden':'true', style:'z-index:2147483000'}));
+  });
   // アプリを開いたら、名刺を画面いっぱいに（演出つき）
   if (LS.get('launchShow', true)){
     const cur = cardById(LS.get('card', CONFIG.CARDS[0].id));

@@ -699,6 +699,37 @@ nav.tabs button{font-size:11px;font-weight:500;letter-spacing:.08em}
 .flipper .qrtxt b{font-size:14px;font-weight:500}
 .flipper .qrtxt span{font-size:11px}
 
+/* 今日の白浜と作品（2026-11-30） */
+.shira{margin:26px 0 6px}
+.sh-frame{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#cfd9de}
+.sh-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sh-frame.sky-dawn{background:linear-gradient(180deg,#5a6f8f 0%,#c9a6a0 55%,#f1d3b0 100%)}
+.sh-frame.sky-day{background:linear-gradient(180deg,#8fb6d4 0%,#c6dbe6 60%,#e9eef0 100%)}
+.sh-frame.sky-dusk{background:linear-gradient(180deg,#3f4f74 0%,#b87c74 55%,#eab27f 100%)}
+.sh-frame.sky-night{background:linear-gradient(180deg,#0e1526 0%,#1f2d4a 70%,#34456a 100%)}
+.sh-cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:28px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+.sh-k{font-family:var(--serif);font-size:17px;letter-spacing:.08em}
+.sh-d{font-size:11px;letter-spacing:.12em;opacity:.9}
+.sh-wx{display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:1px solid var(--line);opacity:0;transition:opacity .5s}
+.sh-wx.on{opacity:1}
+.sh-it{display:flex;flex-direction:column;gap:2px;padding:12px 0 12px 12px;font-size:14px;letter-spacing:.04em}
+.sh-it+.sh-it{border-left:1px solid var(--line)}
+.sh-it:first-child{flex-direction:row;align-items:center;gap:8px;padding-left:2px}
+.sh-ic{font-size:18px;line-height:1}
+.sh-l{font-size:11px;color:var(--sub);letter-spacing:.12em}
+.memory{margin:26px 0 22px}
+.mem-frame{border-radius:6px;overflow:hidden;background:var(--paper);border:1px solid var(--line);min-height:180px;display:flex;align-items:center;justify-content:center}
+.mem-frame img{width:100%;display:block}
+.mem-wait{font-size:12px;color:var(--sub);letter-spacing:.08em;padding:20px}
+.mem-top{display:flex;gap:12px;align-items:center}
+.mem-prev{width:72px;height:72px;object-fit:cover;border-radius:4px;display:block;flex:none}
+.works{margin-top:36px}
+.wk-h{font-family:var(--serif);font-size:17px;font-weight:500;letter-spacing:.08em;margin:0 0 12px}
+.wk-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px}
+.wk-row figure{flex:0 0 78%;margin:0;scroll-snap-align:start}
+.wk-row img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}
+.wk-row figcaption{font-size:11px;color:var(--sub);letter-spacing:.08em;margin-top:6px}
+
 /* 崩れと型のずれの直し（2026-11-30 本人「AとBを直す」） */
 /* A①：全面の名刺の「カジュアル／ビジネス」を1行に */
 .big-mode button{white-space:nowrap;letter-spacing:.04em}
@@ -2150,8 +2181,8 @@ function toast(msg){
   const t = el('div', {class:'toast', role:'status'}, msg); document.body.append(t);
   setTimeout(()=>t.remove(), 2200);
 }
-async function shareCard(c){
-  const url = cardUrl(c), title = CONFIG.NAME + '｜' + c.label;
+async function shareCard(c, u){
+  const url = u || cardUrl(c), title = CONFIG.NAME + '｜' + c.label;
   if (navigator.share){ try{ await navigator.share({title, text:title, url}); }catch(e){} return; }
   try{ await navigator.clipboard.writeText(url); toast('リンクをコピーしました'); }catch(e){ toast(url); }
 }
@@ -4042,6 +4073,134 @@ function tarotCall(){
   const b = document.querySelector('.tcta'); if (!b) return;
   b.scrollIntoView({behavior:'smooth', block:'center'}); b.classList.remove('call'); void b.offsetWidth; b.classList.add('call');
 }
+/* 今日の白浜と作品（ST COMPANY の名刺の相手の画面だけ。2026-11-30 本人「この案で始める」）
+   写真は本人が撮って送った物を shirahama/ に入れ、下の一覧に足す。写真が無い間は、時刻に合わせた空の色の無地 */
+const SHIRAHAMA = { lat:33.678, lon:135.348,
+  photos:[],   // 例：{src:'shirahama/2026-12-01_morning.webp', when:'朝'}（今日の白浜に出す写真。日ごとに順に変わる）
+  works:[]     // 例：{src:'shirahama/works/01.webp', cap:'白良浜の朝'}（作品の欄。1枚も無い間は欄ごと出さない）
+};
+const WX = c => c === 0 ? ['快晴', '☀'] : c <= 2 ? ['晴れ', '🌤'] : c === 3 ? ['くもり', '☁'] : c <= 48 ? ['きり', '🌫'] : c <= 67 || (c >= 80 && c <= 82) ? ['雨', '☂'] : c <= 77 || c === 85 || c === 86 ? ['雪', '❄'] : ['雷雨', '⚡'];
+// 出すのは「ST COMPANY」という名前の ST の名刺だけ（2026-11-30 本人「ST COMPANYに出す」）
+const isSTMain = c => isSTCard(c) && /^ST\s*COMPANY$/i.test(String(c.label || '').trim());
+function shirahamaView(){
+  const jst = new Date(Date.now() + 9 * 3600 * 1000), h = jst.getUTCHours();
+  const sky = h < 5 || h >= 19 ? 'night' : h < 8 ? 'dawn' : h < 16 ? 'day' : 'dusk';
+  const P = SHIRAHAMA.photos, day = Math.floor((Date.now() + 9 * 3600 * 1000) / 864e5);
+  const ph = P.length ? P[day % P.length] : null;
+  const date = (jst.getUTCMonth() + 1) + '月' + jst.getUTCDate() + '日';
+  const frame = el('div', {class:'sh-frame sky-' + sky},
+    ph ? el('img', {src:ph.src, alt:'今日の白浜', loading:'lazy', decoding:'async'}) : null,
+    el('div', {class:'sh-cap'}, el('span', {class:'sh-k'}, '今日の白浜'), el('span', {class:'sh-d'}, date)));
+  const wx = el('div', {class:'sh-wx', 'aria-live':'polite'});
+  const box = el('section', {class:'shira fade d2', 'aria-label':'今日の白浜'}, frame, wx);
+  // 天気と日の出・日の入り（Open-Meteo：無料・キー不要。送るのは白浜の位置だけ）。名刺の後から読む
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + SHIRAHAMA.lat + '&longitude=' + SHIRAHAMA.lon
+    + '&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Asia%2FTokyo&forecast_days=1';
+  setTimeout(() => fetch(url).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.current || !d.daily) return;
+    const [w, ic] = WX(+d.current.weather_code), hm = s => String(s || '').slice(11, 16);
+    wx.replaceChildren(
+      el('div', {class:'sh-it'}, el('span', {class:'sh-ic', 'aria-hidden':'true'}, ic), el('span', {}, w + '　' + Math.round(d.current.temperature_2m) + '℃')),
+      el('div', {class:'sh-it'}, el('span', {class:'sh-l'}, '日の出'), el('span', {}, hm(d.daily.sunrise[0]))),
+      el('div', {class:'sh-it'}, el('span', {class:'sh-l'}, '日の入り'), el('span', {}, hm(d.daily.sunset[0]))));
+    wx.classList.add('on');
+  }).catch(() => {}), 600);
+  return box;
+}
+/* 記念の1枚：会った人と撮った写真を、その人の名刺のページにだけ出す（2026-11-30 本人「名刺はその場の1枚」「写真用を新しく作る」）
+   写真は持ち主の Google ドライブに、写真用の Apps Script（記念の1枚_AppsScript.gs）で置く。共有はせず、40桁の番号を知る人だけが開ける */
+const PhotoStore = {
+  get url(){ return LS.get('photoGas', ''); },
+  get ready(){ return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(this.url); },
+  async call(payload){
+    const res = await fetch(this.url, {method:'POST', body:JSON.stringify(Object.assign({key:LS.get('photoKey', '')}, payload))});
+    const j = await res.json(); if (!j.ok) throw new Error(j.error || 'error'); return j;
+  },
+  // 長い辺を1600pxにした JPEG にして送る
+  async put(file){
+    const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * s); cv.height = Math.round(img.naturalHeight * s);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src);
+    return (await this.call({action:'put', data:cv.toDataURL('image/jpeg', .85)})).id;
+  },
+  // 相手の名刺の URL に、写真の番号と置き場所を付ける
+  link(c, mode, id){
+    const dep = (this.url.match(/\/macros\/s\/([\w-]+)\/exec/) || [])[1];
+    return BASE + '?' + (mode === 'b' ? 'm=b&' : '') + 'ph=' + id + '&pg=' + dep + '#' + (CODES[c.id] || '');
+  }
+};
+function memorySheet(cur, mode){
+  const pick = el('input', {type:'file', accept:'image/*', style:'display:none'});
+  const body = el('div', {class:'stack', style:'margin-top:12px'},
+    el('p', {class:'note'}, '会った人と撮った写真を1枚選ぶと、その人だけが開ける QR コードができます。相手が読み取ると、名刺と一緒に写真を受け取れます。'),
+    el('button', {class:'btn-main', onclick:() => pick.click()}, '写真を選ぶ・撮る'));
+  const sheet = el('div', {class:'sheet', onclick:e => { if (e.target === sheet) sheet.remove(); }},
+    el('div', {class:'panel'},
+      el('div', {class:'row', style:'align-items:center'}, el('div', {style:'font-family:var(--serif);font-size:20px'}, '記念の1枚を渡す'), el('button', {class:'close', onclick:() => sheet.remove()}, '閉じる')),
+      body, pick));
+  pick.addEventListener('change', async () => {
+    const f = pick.files && pick.files[0]; if (!f) return;
+    body.replaceChildren(el('div', {class:'msg info'}, '写真を送っています…'));
+    try{
+      const id = await PhotoStore.put(f), url = PhotoStore.link(cur, mode, id);
+      body.replaceChildren(
+        el('div', {class:'mem-top'}, el('img', {class:'mem-prev', src:URL.createObjectURL(f), alt:''}),
+          el('p', {class:'note', style:'margin:0'}, 'この QR コードを相手に読み取ってもらってください。写真は、この QR コードを読んだ人だけが開けます。')),
+        el('button', {class:'qrbox', style:'display:block;width:100%;cursor:pointer', 'aria-label':'QRコードを全画面で表示', onclick:() => fullQr(cur, url)}, qrSvg(url)),
+        el('div', {class:'row'}, el('button', {class:'btn-sub', onclick:() => fullQr(cur, url)}, '全画面'), el('button', {class:'btn-sub', onclick:() => shareCard(cur, url)}, 'リンクを送る')));
+    }catch(e){ body.replaceChildren(el('div', {class:'msg ng'}, '写真を置けませんでした（' + e.message + '）。設定の「記念の1枚の置き場所」を確かめてください。'), el('button', {class:'btn-sub', onclick:() => pick.click()}, 'もう一度選ぶ')); }
+  });
+  document.body.append(sheet);
+}
+function memoryPhotoSettings(){
+  const url = el('input', {type:'url', inputmode:'url', placeholder:'https://script.google.com/macros/s/…/exec', value:LS.get('photoGas', '')});
+  const key = el('input', {type:'password', autocomplete:'off', value:LS.get('photoKey', '')});
+  const info = el('div');
+  return el('div', {},
+    el('h2', {}, '記念の1枚の置き場所'),
+    el('p', {class:'note'}, 'ST COMPANY の名刺で、会った人に写真を1枚渡すための置き場所です。写真はあなたの Google ドライブに置かれ、QR コードを読んだ人だけが開けます。'),
+    el('details', {class:'more'}, el('summary', {}, '写真用の Apps Script につなぐ'),
+      el('label', {}, 'Apps Script の URL'), url,
+      el('label', {}, '合言葉（このスマホにだけ保存されます）'), key, info,
+      el('button', {class:'btn-main', style:'margin-top:14px', onclick: async () => {
+        const u = url.value.trim();
+        if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){ info.replaceChildren(el('div', {class:'msg ng'}, 'https://script.google.com/macros/s/ で始まり /exec で終わる URL を入れてください')); return; }
+        LS.set('photoGas', u); LS.set('photoKey', key.value.trim());
+        if (!u){ info.replaceChildren(el('div', {class:'msg ok'}, 'つなぐのをやめました。')); return; }
+        try{ await PhotoStore.call({action:'ping'}); info.replaceChildren(el('div', {class:'msg ok'}, 'つながりました。')); }
+        catch(e){ info.replaceChildren(el('div', {class:'msg ng'}, 'つながりませんでした（' + e.message + '）')); }
+      }}, '保存して確かめる')));
+}
+// 相手の画面：URL に写真の番号があれば、名刺の下に「今日の1枚」を出す
+function memoryView(c){
+  const id = params.get('ph') || '', dep = params.get('pg') || '';
+  if (!isSTMain(c) || !/^[0-9a-f]{40}$/.test(id) || !/^[\w-]{10,120}$/.test(dep)) return null;
+  const frame = el('div', {class:'mem-frame'}, el('span', {class:'mem-wait'}, '写真を読み込んでいます…'));
+  const tools = el('div');
+  const box = el('section', {class:'memory fade d1', 'aria-label':'今日の1枚'},
+    el('h3', {class:'wk-h'}, '今日の1枚'), frame, tools);
+  fetch('https://script.google.com/macros/s/' + dep + '/exec?id=' + id).then(r => r.json()).then(d => {
+    if (!d || !d.ok || !/^data:image\/jpeg;base64,/.test(d.data || '')) throw new Error();
+    frame.replaceChildren(el('img', {src:d.data, alt:'今日の1枚'}));
+    const name = 'shirahama-' + id.slice(0, 8) + '.jpg';
+    tools.replaceChildren(el('button', {class:'btn-main', style:'margin-top:12px', onclick: async () => {
+      const blob = await (await fetch(d.data)).blob(), file = new File([blob], name, {type:'image/jpeg'});
+      try{
+        if (navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file]});
+        else { const a = el('a', {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); a.remove(); toast('写真を保存しました'); }
+      }catch(e){ if (e && e.name !== 'AbortError') toast('保存できませんでした'); }
+    }}, '写真を保存する'));
+  }).catch(() => frame.replaceChildren(el('span', {class:'mem-wait'}, '写真を開けませんでした。少し時間をおいて開き直してください。')));
+  return box;
+}
+function worksView(){
+  const W = SHIRAHAMA.works;
+  if (!W.length) return null;
+  return el('section', {class:'works fade d3', 'aria-label':'作品'},
+    el('h3', {class:'wk-h'}, '白浜の朝と夜'),
+    el('div', {class:'wk-row'}, W.map(w => el('figure', {}, el('img', {src:w.src, alt:w.cap || '', loading:'lazy', decoding:'async'}), w.cap ? el('figcaption', {}, w.cap) : null))));
+}
 function renderVisitor(){
   const c = CONFIG.CARDS[0];
   setAccent(c);
@@ -4179,8 +4338,10 @@ function renderVisitor(){
   mutualBanner(c).then(b => { if (b) mutualSlot.replaceChildren(b); });
   $app.replaceChildren(el('div', {},
     el('div', {class:'fade stage'}, liveCard(cardView(c, true))),
+    memoryView(c),
     actions,
     mutualSlot,
+    isSTMain(c) ? shirahamaView() : null,
     (c.fortune && LS.get('mybday', '')) ? (() => {
       const [a, b2, d2] = LS.get('mybday', '').split('-').map(Number), now = new Date(Date.now() + 9 * 3600 * 1000);
       let t; try{ t = Work.read(a, b2, d2, [now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate()]).days[0]; }catch(e){ return null; }
@@ -4189,6 +4350,7 @@ function renderVisitor(){
     })() : null,
     c.fortune ? el('button', {class:'tcta fade d2', style:'--tz:' + tzInk(c.color), onclick:showTarot}, el('span', {class:'tc-ic', 'aria-hidden':'true'}), el('span', {class:'tc-t'}, el('span', {class:'tc-ai'}, 'AIにて制作'), el('span', {class:'tc-k'}, 'この出会いを、タロットで占う'), el('span', {class:'tc-s'}, '出会いの意味と、話のネタが出ます'))) : null,
     el('div', {class:'fade d2'}, contactRows(c)),
+    isSTMain(c) ? worksView() : null,
     c.about ? aboutView(c.about) : null,
     c.intro ? el('p', {class:'intro fade d3'}, c.intro) : null,
     c.sections ? el('div', {class:'sections fade d3'}, c.sections.map(x => el('div', {class:'sec'}, el('h3', {}, x.head), el('p', {}, x.body)))) : null,
@@ -4260,7 +4422,8 @@ function ownerShow(){
       el('div', {class:'row', style:'margin-top:12px'},
         el('button', {class:'btn-sub', onclick:()=>editCard(cur)}, 'この名刺を編集'),
         el('button', {class:'btn-sub', onclick:()=>meetSheet(cur)}, '今会った人を記録')),
-      el('button', {class:'btn-sub', style:'margin-top:10px', onclick:()=>qrScan()}, '相手のQRを読んで受け取る'));
+      el('button', {class:'btn-sub', style:'margin-top:10px', onclick:()=>qrScan()}, '相手のQRを読んで受け取る'),
+      isSTMain(cur) ? el('button', {class:'btn-sub', style:'margin-top:10px', onclick:() => PhotoStore.ready ? memorySheet(cur, cur.fortune ? mode : 'c') : toast('先に、設定の「記念の1枚の置き場所」をつないでください')}, '記念の1枚を渡す') : null);
   }
   drawQr();
   return el('div', {}, logoInbox(), swap, car, qrArea);
@@ -4913,6 +5076,8 @@ function ownerSettings(){
       for (const k in f) p[k] = f[k].value.trim();
       await Profile.save(p); info.replaceChildren(el('div', {class:'msg ok'}, '保存しました'));
     }}, '保存'),
+
+    memoryPhotoSettings(),
 
     el('h2', {}, '受け取った名刺の保存先'),
     el('div', {class:'msg info'}, Store.remote ? 'Googleスプレッドシートに保存しています。相手の画面から送られた連絡先も、ここに届きます。' : '今はこのスマホの中に保存しています。相手が連絡先を送るときは、相手のSMSかメールから届きます。'),

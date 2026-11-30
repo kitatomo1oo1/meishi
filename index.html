@@ -541,6 +541,16 @@ button[disabled]{opacity:.45;cursor:default}
 @keyframes tzflick{0%{opacity:1}10%{opacity:.25}14%{opacity:1}30%{opacity:.5}34%{opacity:1}}
 .tz-face.st-pixel.tz-show .tz-artbox{animation:tzpix .9s steps(6) both}
 @keyframes tzpix{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* 絵のカード（2026-11-30） */
+.tz-face.photo{padding:0;background:#14161c;overflow:hidden;justify-content:flex-end}
+.tz-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tz-photo.rv{transform:rotate(180deg)}
+.tz-face.photo.tz-show .tz-photo{animation:tzph 1s ease both}
+@keyframes tzph{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+.tz-face.photo .tz-no{position:absolute;top:0;left:0;right:0;padding:10px 0 22px;text-align:center;color:#fff;background:linear-gradient(rgba(0,0,0,.42),transparent)}
+.tz-cap{position:relative;width:100%;padding:36px 8px 12px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.74))}
+.tz-face.photo .tz-nm{color:#fff}
+.tz-face.photo .tz-en{color:rgba(255,255,255,.8)}
 .tz-nm{font-size:18px;font-weight:800;line-height:1.3;color:var(--ffg,#1c1c1e)}
 .tz-en{font-size:12px;letter-spacing:.1em;color:var(--fsub,var(--sub));margin-top:2px;white-space:nowrap}
 .tz-seal{position:absolute;right:10px;bottom:10px;width:24px;height:24px;border-radius:4px;background:#b8322a;color:#fff;font:600 15px/24px var(--serif);text-align:center}
@@ -2688,112 +2698,14 @@ const TAROT_TEXT = [
 /* ━━━━━━━━━━ タロットの画風（すべて画面上でプログラムが描く。外部サービスは使わない）━━━━━━━━━━
    同じ線画（100×100）を元に、画風ごとに描き分ける。art() は <svg> の文字列を返す（ドット絵だけは Promise）。
    bg・fg・sub・line は、カード表面の地の色・名前の色・英名の色・枠の色 */
-let TZ_UID = 0;
-const TZ_STYLES = (()=>{
-  const S = (body, defs, extra) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"' + (extra || '') + '><defs>' + (defs || '') + '</defs>' + body + '</svg>';
-  const rot = (rv, g) => rv ? '<g transform="rotate(180 50 50)">' + g + '</g>' : g;
-  // 線画の各要素を取り出す（色や塗りを1つずつ変えるため）
-  const parts = art => (art.match(/<(path|circle|rect|ellipse|line|polyline|polygon)\b[^>]*\/>/g) || []);
-  const closed = p => /^<(circle|rect|ellipse|polygon)/.test(p) || /[Zz]"/.test(p);
-  const withAttr = (p, attrs) => p.replace(/\/>$/, ' ' + attrs + '/>');
-  const mix = (hex, to, k) => { const a = hex.match(/\w\w/g).map(h => parseInt(h, 16)), b = to.match(/\w\w/g).map(h => parseInt(h, 16));
-    return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-  const grain = (id, op) => '<filter id="g' + id + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 ' + op + ' 0"/></filter>';
-
-  return [
-    { id:'line', name:'線画', bg:'#fff', fg:'#1c1c1e', sub:'#5f5f64', draw:true,
-      art:(t, ink, rv) => S(rot(rv, '<g class="tz-art" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>')) },
-
-    { id:'water', name:'水彩', bg:'#fbf8f2', paper:true, fg:'#2b2b2b', sub:'#6b655c',
-      art:(t, ink, rv) => { const id = ++TZ_UID, cols = [mix(ink.slice(1), 'ffffff', .55), '#e59a6b', '#6fa8cf', '#9cc58a', '#e6c35c'];
-        const ps = parts(t.art);
-        const wash = ps.map((p, i) => withAttr(p, 'fill="' + cols[i % cols.length] + '" fill-opacity="' + (closed(p) ? .55 : 0) + '" stroke="' + cols[i % cols.length] + '" stroke-opacity=".55" stroke-width="8"')).join('');
-        const edge = ps.map((p, i) => withAttr(p, 'stroke="' + mix(cols[i % cols.length].slice(1), '000000', .35) + '"')).join('');
-        let sp = ''; for (let i = 0; i < 9; i++){ const r = (Math.sin(id * 7 + i * 13) + 1) / 2, q = (Math.cos(id * 3 + i * 5) + 1) / 2; sp += '<circle cx="' + (8 + r * 84).toFixed(1) + '" cy="' + (6 + q * 88).toFixed(1) + '" r="' + (.6 + r * 1.6).toFixed(1) + '" fill="' + cols[i % 5] + '" opacity=".45"/>'; }
-        return S(sp
-          + rot(rv, '<g filter="url(#w' + id + ')" stroke-linecap="round" stroke-linejoin="round">' + wash + '</g>'
-          + '<g filter="url(#e' + id + ')" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".85">' + edge + '</g>'),
-          '<filter id="w' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="' + id % 9 + '"/><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation="1.3"/></filter>'
-          + '<filter id="e' + id + '" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>'
-          + grain(id, .12)); } },
-
-    { id:'pencil', name:'鉛筆', bg:'#f7f5ef', paper:true, fg:'#2a2a2a', sub:'#66625a',
-      art:(t, ink, rv) => { const id = ++TZ_UID, ps = parts(t.art);
-        const hatch = ps.filter(closed).map(p => withAttr(p, 'fill="url(#h' + id + ')" stroke="none"')).join('');
-        const pass = (dx, dy, a, w) => '<g transform="translate(' + dx + ' ' + dy + ') rotate(' + a + ' 50 50)" fill="none" stroke="#2e2e2e" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" opacity=".72">' + t.art + '</g>';
-        return S(rot(rv, '<g opacity=".7">' + hatch + '</g><g filter="url(#r' + id + ')">' + pass(0, 0, 0, 1.2) + pass(.7, -.5, .7, .8) + pass(-.6, .6, -.6, .7) + '</g>'),
-          '<pattern id="h' + id + '" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V3" stroke="#555" stroke-width=".45"/></pattern>'
-          + '<filter id="r' + id + '" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>'
-          + grain(id, .16)); } },
-
-    { id:'sumi', name:'墨絵', bg:'#f3ede0', paper:true, seal:'縁', fg:'#1b1b1b', sub:'#5e574b',
-      art:(t, ink, rv) => { const id = ++TZ_UID;
-        return S(rot(rv, '<g filter="url(#b' + id + ')" fill="none" stroke="#1b1b1b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".16">' + t.art + '</g>'
-          + '<g filter="url(#s' + id + ')" fill="none" stroke="#151515" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>'),
-          '<filter id="s' + id + '" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>'
-          + '<filter id="b' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6"/><feGaussianBlur stdDeviation="1.6"/></filter>'
-          + grain(id, .22)); } },
-
-    { id:'manga', name:'漫画', bg:'#ffffff', fg:'#111', sub:'#555',
-      art:(t, ink, rv) => { const id = ++TZ_UID, ps = parts(t.art);
-        let rays = ''; for (let i = 0; i < 36; i++){ const a = i / 36 * Math.PI * 2, r1 = 30 + (i % 3) * 6; rays += 'M' + (50 + Math.cos(a) * r1).toFixed(1) + ' ' + (50 + Math.sin(a) * r1).toFixed(1) + 'L' + (50 + Math.cos(a) * 75).toFixed(1) + ' ' + (50 + Math.sin(a) * 75).toFixed(1); }
-        const tone = ps.filter(closed).map(p => withAttr(p, 'fill="url(#d' + id + ')" stroke="none"')).join('');
-        return S('<path d="' + rays + '" stroke="#111" stroke-width=".5" opacity=".55"/>'
-          + rot(rv, '<g fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>' + tone
-          + '<g fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>'),
-          '<pattern id="d' + id + '" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.6" height="2.6" fill="#fff"/><circle cx="1.3" cy="1.3" r=".75" fill="#111"/></pattern>'); } },
-
-    { id:'neon', name:'ネオン', bg:'#0b1020', fg:'#ffffff', sub:'#a9b3d6', line:'#3ff2ff',
-      art:(t, ink, rv) => { const id = ++TZ_UID, ps = parts(t.art), cs = ['#ff4fd8', '#3ff2ff', '#ffe14f'];
-        const body = ps.map((p, i) => withAttr(p, 'stroke="' + cs[i % 3] + '"')).join('');
-        let grid = ''; for (let i = 0; i <= 100; i += 10) grid += 'M' + i + ' 0V100M0 ' + i + 'H100';
-        return S('<path d="' + grid + '" stroke="#3ff2ff" stroke-width=".25" opacity=".18"/>'
-          + rot(rv, '<g filter="url(#n' + id + ')" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</g>'),
-          '<filter id="n' + id + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'); } },
-
-    { id:'kirie', name:'切り絵', bg:'#f4efe6', paper:true, fg:'#2b2620', sub:'#6d655a',
-      art:(t, ink, rv) => { const id = ++TZ_UID, c1 = mix(ink.slice(1), 'f4e3c8', .78), c2 = ink, c3 = '#e2774e';
-        const lay = (c, w, f) => '<g fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" filter="url(#k' + id + ')"' + (f || '') + '>' + t.art + '</g>';
-        return S('<circle cx="50" cy="50" r="44" fill="' + c1 + '" opacity=".35" filter="url(#k' + id + ')"/>'
-          + rot(rv, lay(c3, 8.5) + lay(c2, 5) + lay('#fffaf0', 1.6)),
-          '<filter id="k' + id + '" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".9" dy="1.3" stdDeviation="1" flood-color="#000" flood-opacity=".35"/></filter>'); } },
-
-    { id:'blueprint', name:'設計図', bg:'#1d4e89', fg:'#ffffff', sub:'#bcd3f0', line:'#ffffff',
-      art:(t, ink, rv) => { let g1 = '', g2 = '';
-        for (let i = 0; i <= 100; i += 5) (i % 25 ? (g1 += 'M' + i + ' 0V100M0 ' + i + 'H100') : (g2 += 'M' + i + ' 0V100M0 ' + i + 'H100'));
-        return S('<path d="' + g1 + '" stroke="#fff" stroke-width=".18" opacity=".25"/><path d="' + g2 + '" stroke="#fff" stroke-width=".35" opacity=".4"/>'
-          + '<circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width=".4" stroke-dasharray="2 2" opacity=".55"/><path d="M8 50H92M50 8V92" stroke="#fff" stroke-width=".3" stroke-dasharray="4 1.5 1 1.5" opacity=".5"/>'
-          + rot(rv, '<g fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>')
-          + '<path d="M10 96H90M10 94v4M90 94v4M10 96l3-1.5v3ZM90 96l-3-1.5v3Z" stroke="#fff" stroke-width=".4" fill="#fff" opacity=".7"/>'); } },
-
-    { id:'glass', name:'ステンドグラス', bg:'#22252e', fg:'#ffffff', sub:'#c8cbd6', line:'#e6c35c',
-      art:(t, ink, rv) => { const id = ++TZ_UID, cs = ['#d94f4f', '#3d7fd9', '#e6c35c', '#3fae7a', '#9b5fd0', '#e58a3a'], ps = parts(t.art);
-        let tiles = ''; const P = (i, j) => { const k = Math.sin(i * 12.9 + j * 78.2 + id) * 43758.5; const r = k - Math.floor(k); return [i * 20 + (i % 5 ? (r - .5) * 8 : 0), j * 20 + (j % 5 ? (Math.cos(k) * 4) : 0)]; };
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++){ const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
-          tiles += '<path d="M' + a + 'L' + b + 'L' + c + 'L' + d + 'Z" fill="' + cs[(i * 3 + j * 2) % cs.length] + '" opacity=".38"/>'; }
-        const fill = ps.filter(closed).map((p, i) => withAttr(p, 'fill="' + cs[i % cs.length] + '" stroke="none"')).join('');
-        return S('<g stroke="#111" stroke-width="1.6" stroke-linejoin="round">' + tiles + '</g><rect width="100" height="100" fill="url(#sh' + id + ')"/>'
-          + rot(rv, '<g opacity=".95">' + fill + '</g><g fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + t.art + '</g>'
-          + '<g fill="none" stroke="#fff" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" transform="translate(-.5 -.5)">' + t.art + '</g>'),
-          '<radialGradient id="sh' + id + '" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>'); } },
-
-    { id:'pixel', name:'ドット絵', bg:'#f3f0e6', fg:'#2b2b2b', sub:'#66625a',
-      art:async (t, ink, rv) => {
-        const N = 40, cv = document.createElement('canvas'); cv.width = cv.height = N;
-        const src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + N + '" height="' + N + '"><g fill="none" stroke="#000" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter"' + (rv ? ' transform="rotate(180 50 50)"' : '') + '>' + t.art + '</g></svg>';
-        const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
-        try{ await img.decode(); }catch(e){ return S(''); }
-        const x = cv.getContext('2d'); x.drawImage(img, 0, 0, N, N);
-        const d = x.getImageData(0, 0, N, N).data, s = 100 / N, light = mix(ink.slice(1), 'ffffff', .6);
-        let px = '', sh = '';
-        for (let y = 0; y < N; y++) for (let i = 0; i < N; i++){ const a = d[(y * N + i) * 4 + 3];
-          if (a > 90){ const X = (i * s).toFixed(2), Y = (y * s).toFixed(2), W = (s + .05).toFixed(2);
-            sh += '<rect x="' + (i * s + s * .5).toFixed(2) + '" y="' + (y * s + s * .5).toFixed(2) + '" width="' + W + '" height="' + W + '"/>';
-            px += '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + W + '"/>'; } }
-        return S('<g fill="' + light + '">' + sh + '</g><g fill="' + ink + '">' + px + '</g>', '', ' shape-rendering="crispEdges"');
-      } }
-  ];
-})();
+/* タロットの絵：11/24 に作った66枚（22枚 × リアル・漫画・水彩）。
+   2026-11-30 本人「1」で、プログラムで描いた10画風から置き換えた。絵は tarot/<画風>/<番号>.webp（タロットを開いた時だけ読む） */
+const TZ_STYLES = [
+  {id:'real', name:'リアル', dir:'real'},
+  {id:'manga', name:'漫画', dir:'manga'},
+  {id:'water', name:'水彩', dir:'water'}
+].map(s => Object.assign(s, {photo:true, bg:'#14161c', fg:'#ffffff', sub:'rgba(255,255,255,.78)', line:'#14161c',
+  src:t => 'tarot/' + s.dir + '/' + String(t.no).padStart(2, '0') + '.webp'}));
 const tzStyle = id => TZ_STYLES.find(s => s.id === id) || TZ_STYLES[0];
 
 const TZ_PAPER = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -3380,6 +3292,15 @@ function tzBack(){
   return s;
 }
 function tzFace(t, rv, st, ink){
+  if (st.photo){
+    // 絵のカード：絵を全面に、下に名前（逆向きは絵を逆さに）
+    const img = el('img', {class:'tz-photo' + (rv ? ' rv' : ''), src:st.src(t), alt:'', decoding:'async'});
+    const f = el('div', {class:'tz-face photo st-' + st.id, role:'img', 'aria-label':t.name + (rv ? '（逆向き）' : '') + 'のカード・' + st.name},
+      img, el('div', {class:'tz-no'}, t.roman),
+      el('div', {class:'tz-cap'}, el('div', {class:'tz-nm'}, t.name), el('div', {class:'tz-en'}, t.en), rv ? el('span', {class:'tz-rv'}, '逆向き') : null));
+    f.ready = img.decode().catch(() => {});
+    return f;
+  }
   const box = el('div', {class:'tz-artbox', 'aria-hidden':'true'});
   const f = el('div', {class:'tz-face st-' + st.id, role:'img', 'aria-label':t.name + (rv ? '（逆向き）' : '') + 'のカード・' + st.name,
       style:'--fbg:' + st.bg + ';--ffg:' + st.fg + ';--fsub:' + st.sub + ';--fline:' + (st.line || ink) + (st.paper ? ';--fpaper:' + TZ_PAPER : '')},
@@ -3405,12 +3326,29 @@ async function tzImage(t, v, rv, who, ink, st){
   x.save(); x.shadowColor = 'rgba(0,0,0,.14)'; x.shadowBlur = 40; x.shadowOffsetY = 16; x.fillStyle = st.bg;
   x.beginPath(); x.roundRect(cx, cy, cw, ch, 26); x.fill(); x.restore();
   x.lineWidth = 3; x.strokeStyle = st.line || ink; x.beginPath(); x.roundRect(cx, cy, cw, ch, 26); x.stroke();
-  x.fillStyle = st.line || ink; x.font = '700 30px ' + F; x.fillText(t.roman, W / 2, cy + 62);
-  const svg = (await st.art(t, ink, rv)).replace('<svg ', '<svg width="600" height="600" ').replace(/class="tz-art"/, '');
-  try{
-    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    await img.decode(); x.drawImage(img, cx + 25, cy + 90, cw - 50, cw - 50);
-  }catch(e){}
+  if (st.photo){
+    // 絵を全面に敷き、下を暗くして名前を白で重ねる
+    try{
+      const img = new Image(); img.src = st.src(t); await img.decode();
+      x.save(); x.beginPath(); x.roundRect(cx, cy, cw, ch, 26); x.clip();
+      const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+      x.translate(cx + cw / 2, cy + ch / 2); if (rv) x.rotate(Math.PI); x.drawImage(img, -w / 2, -h / 2, w, h);
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      const g2 = x.createLinearGradient(0, cy + ch - 190, 0, cy + ch); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,.78)');
+      x.fillStyle = g2; x.fillRect(cx, cy + ch - 190, cw, 190);
+      const g3 = x.createLinearGradient(0, cy, 0, cy + 110); g3.addColorStop(0, 'rgba(0,0,0,.45)'); g3.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g3; x.fillRect(cx, cy, cw, 110);
+      x.restore();
+    }catch(e){}
+    x.fillStyle = '#fff'; x.font = '700 30px ' + F; x.fillText(t.roman, W / 2, cy + 62);
+  } else {
+    x.fillStyle = st.line || ink; x.font = '700 30px ' + F; x.fillText(t.roman, W / 2, cy + 62);
+    const svg = (await st.art(t, ink, rv)).replace('<svg ', '<svg width="600" height="600" ').replace(/class="tz-art"/, '');
+    try{
+      const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode(); x.drawImage(img, cx + 25, cy + 90, cw - 50, cw - 50);
+    }catch(e){}
+  }
   x.fillStyle = st.fg; x.font = '800 40px ' + F; x.fillText(t.name, W / 2, cy + ch - 72);
   x.fillStyle = st.sub; x.font = '500 22px ' + F; x.fillText(t.en + '  ・  ' + st.name + (rv ? '  ・  逆向き' : ''), W / 2, cy + ch - 34);
   // キーワードと話のネタ、次の一手
@@ -3490,7 +3428,7 @@ function showTarot(){
     const opts = (onPick ? [] : [{id:'random', name:'おまかせ'}]).concat(TZ_STYLES);
     const draw1 = () => row.replaceChildren(...opts.map(o => { const on = o.id === cur;
       return el('button', {class:'tz-st' + (on ? ' on' : ''), role:'radio', 'aria-checked':on ? 'true' : 'false', onclick:() => { cur = o.id; draw1(); (onPick || (id => { pick = id; LS.set('tzstyle', id); }))(o.id); }},
-        el('i', {style:o.id === 'random' ? 'background:conic-gradient(#ff4fd8,#3ff2ff,#ffe14f,#9cc58a,#ff4fd8)' : 'background:' + o.bg + ';border-color:' + (o.line || 'var(--tz)')}), o.name); }));
+        el('i', {style:o.id === 'random' ? 'background:conic-gradient(#ff4fd8,#3ff2ff,#ffe14f,#9cc58a,#ff4fd8)' : (o.photo ? 'background:url(' + o.src({no:17}) + ') center 35%/cover' : 'background:' + o.bg) + ';border-color:' + (o.line || 'var(--tz)')}), o.name); }));
     draw1(); return row;
   }
 
@@ -3504,7 +3442,7 @@ function showTarot(){
         el('ol', {}, TZ_LBL.map(l => el('li', {}, l)))),
       el('p', {class:'tz-lead'}, '生年月日などは使わないので、相性占いではありません。今日のこの出会いそのものを占います。最後に、この場で聞いてみたい「話のネタ」が出ます。'),
       stage,
-      el('div', {class:'tz-stl'}, '絵柄の画風を選べます（どれも画面上でプログラムが描いています）'),
+      el('div', {class:'tz-stl'}, '絵柄の画風を選べます'),
       stylePicker(null, pick),
       el('button', {class:'tz-go', onclick:() => {
         try{ if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(()=>{}); }catch(e){}

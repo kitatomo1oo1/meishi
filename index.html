@@ -689,6 +689,20 @@ nav.tabs button{font-size:11px;font-weight:500;letter-spacing:.08em}
 .flipper .qrtxt b{font-size:14px;font-weight:500}
 .flipper .qrtxt span{font-size:11px}
 
+/* 崩れと型のずれの直し（2026-11-30 本人「AとBを直す」） */
+/* A①：全面の名刺の「カジュアル／ビジネス」を1行に */
+.big-mode button{white-space:nowrap;letter-spacing:.04em}
+/* A②：下から出る画面の見出しを1行に、「閉じる」は右端に */
+.row>.close{flex:none}
+.sheet .panel>.row:first-child>:first-child{flex:1 1 auto;min-width:0}
+/* A③：2つ並びのボタンの字を折らない */
+.row>button,.row>a{white-space:nowrap;letter-spacing:.02em;padding-left:8px;padding-right:8px}
+/* B⑦：チェックの四角を細い線に */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:2px 0 0;flex:none;border:1px solid #b9b6af;border-radius:3px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
+input[type=checkbox]::after{content:"";width:9px;height:5px;border:solid var(--ink);border-width:0 0 1.5px 1.5px;transform:translate(0,-1px) rotate(-45deg);opacity:0}
+input[type=checkbox]:checked{border-color:var(--ink)}
+input[type=checkbox]:checked::after{opacity:1}
+
 /* STカンパニーの名刺：筆で ST2 を描く演出（合格した動画 GSAP 試作3 と同じ動きを約3.5秒に縮めた） */
 .brush-op{position:fixed;inset:0;z-index:100;cursor:pointer;overflow:hidden;background:radial-gradient(ellipse 75% 65% at 42% 38%, #FFFEFA 0%, #F5F1E8 52%, #E2DCCD 100%)}
 .brush-op .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.055;mix-blend-mode:multiply}
@@ -3768,7 +3782,9 @@ function logoMark(draw, c, onDark){
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 100 100'); svg.setAttribute('class','logo' + (draw ? ' draw' : '')); svg.setAttribute('role','img'); svg.setAttribute('aria-label', c.company || c.label || 'ロゴ');
   const t = markText(c), two = [...t].length > 1;
-  svg.innerHTML = '<rect width="100" height="100" rx="24" fill="' + (c.color || '#1f2a44') + '"/><text x="50" y="' + (two ? 63 : 68) + '" text-anchor="middle" font-size="' + (two ? 40 : 56) + '" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"></text>';
+  // 頭文字のマーク：塗りの四角をやめ、細い線の枠に明朝の字（2026-11-30 本人「AとBを直す」）
+  const mc = onDark ? '#fff' : (c.color || '#1f2a44');
+  svg.innerHTML = '<rect x="2" y="2" width="96" height="96" rx="6" fill="none" stroke="' + mc + '" stroke-width="2.5"/><text x="50" y="' + (two ? 62 : 67) + '" text-anchor="middle" font-family="' + getComputedStyle(document.documentElement).getPropertyValue('--serif').replace(/"/g, "'") + '" font-size="' + (two ? 38 : 52) + '" fill="' + mc + '" stroke="' + mc + '" stroke-width=".6" stroke-linejoin="round"></text>';
   svg.querySelector('text').textContent = t;
   return svg;
 }
@@ -4241,7 +4257,7 @@ function renderVisitor(){
     promo,
     fortune,
     canSend ? send : null,
-    el('div', {class:'foot'}, c.label || CONFIG.NAME)
+    isSTCard(c) ? null : el('div', {class:'foot'}, c.label || CONFIG.NAME)
   ));
   playIntro(c);
 }
@@ -4296,7 +4312,7 @@ function ownerShow(){
         [['c','カジュアル','話のネタ（タロット）を案内する'],['b','ビジネス','タロットは案内しない']].map(([k, t, sub]) =>
           el('button', {class:'mode' + (mode === k ? ' on' : ''), 'aria-pressed': mode === k ? 'true' : 'false', onclick:()=>{ mode = k; LS.set('mode', k); drawQr(); }}, el('b', {}, t), el('small', {}, sub)))) : null,
       el('button', {class:'btn-main showbtn', onclick:()=>showCard(cur, url)}, '名刺を画面いっぱいに見せる'),
-      el('div', {class:'qrhead'}, el('span', {class:'t'}, cur.label), el('span', {class:'s'}, '読み取ってもらう')),
+      el('div', {class:'qrhead'}, el('span', {class:'t'}, isSTCard(cur) ? 'QRコード' : cur.label),el('span', {class:'s'}, '読み取ってもらう')),
       el('button', {class:'qrbox', style:'display:block;width:100%;cursor:pointer', 'aria-label':'QRコードを全画面で表示', onclick:()=>fullQr(cur, url)}, qrSvg(url), el('div', {class:'url'}, url)),
       el('div', {class:'tools'},
         el('button', {class:'act primary', onclick:()=>fullQr(cur, url)}, icon('expand'), '全画面'),
@@ -4566,7 +4582,7 @@ const tagsOf = x => String(x.tags || '').split(/[,、，]/).map(t => t.trim()).f
 const SRC_JA = {form:'フォーム', meet:'会った人', qr:'QR', manual:'手動'};
 function ownerList(){
   const box = el('div');
-  const q = el('input', {class:'search', type:'search', placeholder:'名前・会社・メモ・タグで検索'});
+  const q = el('input', {class:'search', type:'search', placeholder:'名前や会社で検索'});
   const sort = el('select', {class:'sortsel', 'aria-label':'並び替え'}, [['new','新しい順'],['old','古い順'],['name','名前順'],['company','会社順']].map(([v, t]) => el('option', {value:v}, t)));
   sort.value = LS.get('sort', 'new');
   const chips = el('div', {class:'fchips'});
@@ -5033,7 +5049,7 @@ function ownerSettings(){
         const lines = ['――――――――――――', [c.company, c.title].filter(Boolean).join('　'), pr.name + (pr.nameEn ? '（' + pr.nameEn + '）' : ''),
           c.phone ? 'TEL ' + c.phone : '', c.email ? 'Mail ' + c.email : '', c.web ? c.web : '', 'デジタル名刺 ' + url, '――――――――――――'].filter(Boolean);
         const e2 = t => String(t).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-        const html = '<div style="font-family:sans-serif;font-size:13px;line-height:1.6;color:#333;border-left:3px solid ' + c.color + ';padding-left:10px">'
+        const html = '<div style="font-family:sans-serif;font-size:13px;line-height:1.6;color:#333;border-top:1px solid #ddd;padding-top:8px">'
           + (c.company || c.title ? '<div style="color:#777">' + e2([c.company, c.title].filter(Boolean).join('　')) + '</div>' : '')
           + '<div style="font-size:15px;font-weight:bold;color:#111">' + e2(pr.name) + (pr.nameEn ? ' <span style="font-weight:normal;color:#666;font-size:12px">' + e2(pr.nameEn) + '</span>' : '') + '</div>'
           + (c.phone ? '<div>TEL ' + e2(c.phone) + '</div>' : '') + (c.email ? '<div>Mail ' + e2(c.email) + '</div>' : '')
@@ -5124,7 +5140,7 @@ function cardEditor(card, opts){
       el('label', {}, 'リンク（SNS・ポートフォリオなど）'), linkBox,
       el('h2', {}, 'オプション'),
       toggle('mark', c.logo ? 'ロゴを表示する' : 'マークを表示する', c.logo ? '名刺の写真から取り込んだロゴを出します' : '名刺の左上に、頭文字のマークを出します'),
-      el('a', {class:'btn-sub', href:'./logo/', style:'margin-top:8px;display:block;text-align:center;text-decoration:none'}, 'ロゴメーカーでロゴを作る（無料）'),
+      el('a', {class:'btn btn-sub', href:'./logo/', style:'margin-top:8px'}, 'ロゴメーカーでロゴを作る（無料）'),
       c.logo ? el('button', {class:'btn-sub', style:'margin-top:8px', onclick:ev=>{ c.logo = null; redraw(); ev.target.replaceWith(el('p', {class:'note'}, '取り込んだロゴを外しました。保存すると、頭文字のマークに戻ります。')); }}, '取り込んだロゴを外す') : [el('label', {}, 'マークの文字（1〜2文字）'), mk],
       toggle('fortune', '占いを付ける', opts.hasBirth ? '相手の画面に「話のネタにタロット」と、生年月日で見る仕事運・相性が出ます' : '使うには「設定」で生年月日を入れてください'),
       toggle('promo', '「このデジタル名刺について」を下に出す', '見た人が、同じ名刺を無料で作れる案内です'),

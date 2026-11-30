@@ -4116,13 +4116,26 @@ const PhotoStore = {
     const res = await fetch(this.url, {method:'POST', body:JSON.stringify(Object.assign({key:LS.get('photoKey', '')}, payload))});
     const j = await res.json(); if (!j.ok) throw new Error(j.error || 'error'); return j;
   },
-  // 長い辺を1600pxにした JPEG にして送る
+  // 長い辺を1600pxにし、白いふち（下だけ広い）のポラロイド風にして、下の白い所に渡した日の日付を入れて送る
+  // （2026-11-30 本人「加工して欲しい、白背景にして、ポラロイド風にして、下に日付」。写真は切らずに元の縦横の比率のまま）
   async put(file){
     const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
-    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
-    cv.width = Math.round(img.naturalWidth * s); cv.height = Math.round(img.naturalHeight * s);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src);
-    return (await this.call({action:'put', data:cv.toDataURL('image/jpeg', .85)})).id;
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const pw = Math.round(img.naturalWidth * s), ph = Math.round(img.naturalHeight * s);
+    const side = Math.round(Math.min(pw, ph) * .055), foot = Math.round(Math.min(pw, ph) * .24);
+    const cv = document.createElement('canvas'); cv.width = pw + side * 2; cv.height = ph + side + foot;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(img, side, side, pw, ph); URL.revokeObjectURL(img.src);
+    g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 1; g.strokeRect(side - .5, side - .5, pw + 1, ph + 1);
+    const d = new Date(), txt = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+    const fs = Math.max(14, Math.round(foot * .2));
+    g.font = fs + 'px ' + getComputedStyle(document.documentElement).getPropertyValue('--serif');
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (g.letterSpacing !== undefined) g.letterSpacing = Math.round(fs * .18) + 'px';
+    g.fillStyle = '#4a4a4a'; g.fillText(txt, cv.width / 2, side + ph + foot / 2);
+    const data = cv.toDataURL('image/jpeg', .85);
+    return {id:(await this.call({action:'put', data})).id, data};
   },
   // 相手の名刺の URL に、写真の番号と置き場所を付ける
   link(c, mode, id){
@@ -4143,9 +4156,9 @@ function memorySheet(cur, mode){
     const f = pick.files && pick.files[0]; if (!f) return;
     body.replaceChildren(el('div', {class:'msg info'}, '写真を送っています…'));
     try{
-      const id = await PhotoStore.put(f), url = PhotoStore.link(cur, mode, id);
+      const {id, data} = await PhotoStore.put(f), url = PhotoStore.link(cur, mode, id);
       body.replaceChildren(
-        el('div', {class:'mem-top'}, el('img', {class:'mem-prev', src:URL.createObjectURL(f), alt:''}),
+        el('div', {class:'mem-top'}, el('img', {class:'mem-prev', src:data, alt:''}),
           el('p', {class:'note', style:'margin:0'}, 'この QR コードを相手に読み取ってもらってください。写真は、この QR コードを読んだ人だけが開けます。')),
         el('button', {class:'qrbox', style:'display:block;width:100%;cursor:pointer', 'aria-label':'QRコードを全画面で表示', onclick:() => fullQr(cur, url)}, qrSvg(url)),
         el('div', {class:'row'}, el('button', {class:'btn-sub', onclick:() => fullQr(cur, url)}, '全画面'), el('button', {class:'btn-sub', onclick:() => shareCard(cur, url)}, 'リンクを送る')));

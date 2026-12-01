@@ -4123,13 +4123,14 @@ const PhotoStore = {
     const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     const pw = Math.round(img.naturalWidth * s), ph = Math.round(img.naturalHeight * s);
     // 2026-11-30 本人が見本から「A チェキ風」を選んだ：広い白いふち（左右上 7.5%・下 30%）、下に手書き風の「Shirahama  日付」を紺で少し傾けて
-    const m = Math.min(pw, ph), side = Math.round(m * .075), foot = Math.round(m * .30);
+    // 2026-12-01 本人「枠が小さすぎる、なぜか白浜の文字」→ ふちを約2倍（左右上 14%・下 46%）にし、下は日付だけにする
+    const m = Math.min(pw, ph), side = Math.round(m * .14), foot = Math.round(m * .46);
     const cv = document.createElement('canvas'); cv.width = pw + side * 2; cv.height = ph + side + foot;
     const g = cv.getContext('2d');
     g.fillStyle = '#f8f6f1'; g.fillRect(0, 0, cv.width, cv.height);
     g.drawImage(img, side, side, pw, ph); URL.revokeObjectURL(img.src);
-    const d = new Date(), txt = 'Shirahama   ' + d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
-    let fs = Math.max(16, Math.round(cv.width * .078));
+    const d = new Date(), txt = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+    let fs = Math.max(16, Math.round(cv.width * .085));
     try { await document.fonts.load('500 ' + fs + 'px Caveat'); } catch(e) {}
     g.font = '500 ' + fs + 'px Caveat, "Segoe Print", cursive';
     while (g.measureText(txt).width > cv.width * .84 && fs > 16) { fs--; g.font = '500 ' + fs + 'px Caveat, "Segoe Print", cursive'; }

@@ -3,53 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf9f6">
 <title>ロゴメーカー｜無料でロゴを作って、そのまま名刺に</title>
-<meta name="description" content="社名と業種を入れるだけで、ロゴ案を何十案も作れます。紙の名刺やロゴ画像からのデジタル化も。作ったロゴは、そのままデジタル名刺に使えます。">
+<meta name="description" content="名前を入れるだけで、プロの型で組んだロゴ案がすぐに出ます。紙の名刺やロゴ画像からのデジタル化も。作ったロゴは、そのままデジタル名刺に使えます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Marcellus&family=Outfit:wght@500;700&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Maru+Gothic:wght@700&family=Zen+Old+Mincho:wght@900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1c1c1e;--sub:#5f5f66;--line:#e4e4e8;--bg:#fff;--soft:#f6f6f4;--accent:#1f2a44;--serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;--sans:'Noto Sans JP','Hiragino Sans','Yu Gothic UI','Yu Gothic',system-ui,sans-serif}
+:root{--ink:#1c1c1e;--sub:#6b6b70;--line:#e6e4df;--bg:#faf9f6;--card:#fff;--soft:#f1efea;--serif:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;--sans:'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic UI','Yu Gothic',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
-main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 80px}
-.eyebrow{font-size:12px;letter-spacing:.24em;color:var(--sub)}
-h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.35;margin:6px 0 10px;letter-spacing:.02em}
-h2{font-family:var(--serif);font-weight:600;font-size:20px;margin:0 0 12px}
-p.lead{color:var(--sub);margin:0 0 22px}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:0 0 22px}
-.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px 6px;font:inherit;font-size:15px;color:var(--sub);cursor:pointer;min-height:44px}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;font-weight:500}
+main{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 20px 80px}
+.eyebrow{font-family:'Marcellus',serif;font-size:12px;letter-spacing:.32em;color:var(--sub)}
+h1{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.45;margin:8px 0 10px;letter-spacing:.04em}
+h2{font-family:var(--serif);font-weight:700;font-size:19px;margin:0 0 12px;letter-spacing:.03em}
+p.lead{color:var(--sub);margin:0 0 24px;font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:0 0 22px}
+.tabs button{flex:1;background:none;border:0;border-radius:9px;padding:10px 6px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer;min-height:44px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 label.f{display:block;font-size:13px;color:var(--sub);margin:16px 0 6px}
-label.f b{font-weight:500;color:#b3261e;margin-left:6px;font-size:12px}
-input[type=text],select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #cfcfd4;border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],select{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid #d9d6cf;border-radius:12px;background:#fff;color:var(--ink)}
 input[type=text]:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px}
+.namebox{display:flex;gap:8px}
+.namebox input{flex:1;font-size:18px;padding:15px 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #cfcfd4;background:#fff;color:var(--ink);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px}
+.chips button{font:inherit;font-size:13px;padding:8px 13px;border-radius:999px;border:1px solid #d9d6cf;background:#fff;color:var(--ink);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px}
 .chips button i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .chips button.on{border-color:var(--ink);background:var(--ink);color:#fff}
-.btn{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:15px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;text-align:center;text-decoration:none;min-height:48px}
-.btn.sub{background:#fff;color:var(--ink);border:1px solid #cfcfd4;font-weight:500}
+.btn{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;padding:15px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;text-align:center;text-decoration:none;min-height:50px}
+.btn.sub{background:#fff;color:var(--ink);border:1px solid #d9d6cf;font-weight:500}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:10px}.row>*{flex:1}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0 14px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
-.opt{background:var(--soft);border:1px solid transparent;border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:14px;cursor:pointer;opacity:0;transform:translateY(8px);animation:up .45s forwards}
+.empty{margin:18px 0 0;padding:26px 18px;border-radius:16px;background:var(--soft);color:var(--sub);font-size:14px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0 14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+.opt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;padding:10px;cursor:pointer;opacity:0;transform:translateY(8px);animation:up .45s forwards;overflow:hidden;font:inherit;color:inherit}
+.opt.dk{background:transparent;border-color:transparent;padding:0}
 .opt:focus-visible{outline:2px solid var(--ink)}
-.opt svg{width:100%;height:100%}
+.opt svg{width:100%;height:100%;display:block}
+.opt .tg{position:absolute;left:12px;bottom:8px;font-size:11px;color:#a3a09a;letter-spacing:.06em}
+.opt.dk .tg{color:rgba(255,255,255,.6)}
 @keyframes up{to{opacity:1;transform:none}}
+.refine{margin-top:6px;padding:18px 16px 20px;border-radius:16px;background:var(--soft)}
+.refine h3{font-size:14px;margin:0 0 2px;font-weight:700}
+.refine label.f:first-of-type{margin-top:10px}
+details.more{margin-top:14px}
+details.more summary{cursor:pointer;font-size:14px;color:var(--ink);min-height:40px;display:flex;align-items:center}
 .note{font-size:13px;color:var(--sub);margin:10px 0 0}
 .sheet{position:fixed;inset:0;background:rgba(20,20,22,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.sheet>div{background:#fff;width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);animation:rise .3s cubic-bezier(.2,.8,.3,1)}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);animation:rise .3s cubic-bezier(.2,.8,.3,1)}
 @keyframes rise{from{transform:translateY(40px)}}
-.big{background:var(--soft);border-radius:16px;padding:28px;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;margin-bottom:14px}
-.big.dark{background:#17171a}
+.big{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;margin-bottom:12px}
+.big.dk{padding:0;border:0;overflow:hidden}
 .big svg{width:100%;height:100%}
-.close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;cursor:pointer;margin:-6px -6px 0 0}
+.close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;cursor:pointer;margin:-6px -6px 0 0;color:var(--ink)}
 .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.card-prev{margin:12px 0 4px;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.35);background:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px}
-.card-prev svg{height:30px;width:auto;max-width:150px}
-.card-prev span{font-size:13px;font-weight:600;letter-spacing:.06em}
+.card-prev{margin:12px 0 4px;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.35);background:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;min-height:66px}
+.card-prev svg{height:34px;width:auto;max-width:170px}
+.card-prev span{font-size:13px;font-weight:700;letter-spacing:.06em}
+.mcard{margin:12px 0 4px;border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.35);background:#fff;aspect-ratio:91/55;position:relative;padding:7% 8%}
+.mcard .lg{height:22%;display:flex;align-items:flex-start}
+.mcard .lg svg{height:100%;width:auto;max-width:70%}
+.mcard .nm{position:absolute;left:8%;bottom:16%;font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.12em}
+.mcard .rl{position:absolute;left:8%;bottom:8%;font-size:10px;color:var(--sub);letter-spacing:.2em}
 .consult{margin-top:34px;padding:22px;border-radius:16px;background:var(--soft)}
 .consult h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
 .consult p{margin:0 0 14px;color:var(--sub);font-size:14px}
@@ -62,7 +80,7 @@ input[type=text]:focus,select:focus{outline:2px solid var(--ink);outline-offset:
 .consult .work .card-prev svg{height:34px;width:auto}
 .consult .work .cap{font-size:12px;color:var(--sub);margin:8px 0 0}
 @media (max-width:360px){.consult .work .wrow{grid-template-columns:1fr}}
-.drop{border:1.5px dashed #c4c4ca;border-radius:14px;padding:26px 16px;text-align:center;color:var(--sub);position:relative}
+.drop{border:1.5px dashed #c9c5bd;border-radius:14px;padding:26px 16px;text-align:center;color:var(--sub);position:relative;background:#fff}
 .drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .crop{position:relative;margin-top:14px;touch-action:none;user-select:none}
 .crop canvas{width:100%;display:block;border-radius:10px}
@@ -509,175 +527,297 @@ const LS = {
   get(k, d){ try{ const v = localStorage.getItem('meishi.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('meishi.' + k, JSON.stringify(v)); }catch(e){} }
 };
-
-/* ── 材料：業種・雰囲気・書体・図形・アイコン ── */
+/* ── 材料：業種・色・字体・線画 ── */
+/* 業種：名前と、線画のマーク（48×48、線の太さをそろえて描く） */
 const INDUSTRIES = {
-  food:['飲食・カフェ', ['cup','leaf','sun','bowl']],
-  beauty:['美容・サロン', ['flower','spark','leaf','drop']],
-  travel:['宿泊・旅行', ['wave','mountain','sun','house']],
-  estate:['不動産・建築', ['house','mountain','frame','key']],
-  it:['IT・Web', ['code','gear','spark','node']],
-  photo:['写真・映像', ['camera','aperture','sun','spark']],
-  edu:['教育・スクール', ['book','spark','sun','pen']],
-  care:['医療・介護', ['heart','cross','leaf','hands']],
-  money:['金融・士業', ['chart','coin','pillar','spark']],
-  shop:['小売・ネットショップ', ['bag','heart','spark','shop']],
-  design:['デザイン・制作', ['pen','spark','flower','frame']],
-  other:['その他', ['spark','sun','leaf','wave']]
+  food:['飲食・カフェ', `<path d="M10 20h24v9a12 12 0 0 1-24 0z"/><path d="M34 23h3a5 5 0 0 1 0 10h-4"/><path d="M6 44h36"/><path d="M17 6c-2 3 2 5 0 8M24 6c-2 3 2 5 0 8"/>`],
+  beauty:['美容・サロン', `<path d="M24 38c-5-5-6-13 0-24 6 11 5 19 0 24z"/><path d="M24 38c-7 0-14-4-16-14 7 0 13 4 16 14z"/><path d="M24 38c7 0 14-4 16-14-7 0-13 4-16 14z"/><path d="M12 43h24"/>`],
+  travel:['宿泊・旅行', `<path d="M4 36l12-16 8 10 6-7 14 13"/><circle cx="34" cy="11" r="4"/><path d="M6 43c4-3 8-3 12 0s8 3 12 0 8-3 12 0"/>`],
+  estate:['不動産・建築', `<path d="M6 22L24 8l18 14"/><path d="M11 18v24h26V18"/><path d="M20 42V30h8v12"/>`],
+  it:['IT・Web', `<path d="M16 14L6 24l10 10M32 14l10 10-10 10"/><path d="M27 10l-6 28"/>`],
+  photo:['写真・映像', `<rect x="5" y="14" width="38" height="26" rx="4"/><path d="M17 14l3-5h8l3 5"/><circle cx="24" cy="27" r="7"/>`],
+  edu:['教育・スクール', `<path d="M24 14c-5-4-12-5-19-3v26c7-2 14-1 19 3 5-4 12-5 19-3V11c-7-2-14-1-19 3z"/><path d="M24 14v26"/>`],
+  care:['医療・介護', `<path d="M24 44V22"/><path d="M24 30c-10 0-15-7-15-16 9 0 15 6 15 16z"/><path d="M24 24c0-9 5-15 15-15 0 9-6 15-15 15z"/>`],
+  money:['金融・士業', `<path d="M6 18L24 8l18 10z"/><path d="M11 22v14M19 22v14M29 22v14M37 22v14"/><path d="M6 40h36"/>`],
+  shop:['小売・ネットショップ', `<path d="M9 16h30l-2 26H11z"/><path d="M18 20v-6a6 6 0 0 1 12 0v6"/>`],
+  design:['デザイン・制作', `<path d="M24 4l11 18-11 22-11-22z"/><circle cx="24" cy="23" r="3"/><path d="M24 26v18"/>`],
+  other:['その他', `<path d="M24 6c1.5 10 5 13.5 15 15-10 1.5-13.5 5-15 15-1.5-10-5-13.5-15-15 10-1.5 13.5-5 15-15z"/>`]
 };
+/* 雰囲気：主色（字・形）と差し色の組 */
 const MOODS = {
-  trust:['信頼・誠実', [['#1f3a5f','#4a90c2'],['#1c2b4a','#c9a227'],['#23395b','#5aa9a4']]],
-  warm:['あたたかい', [['#b5562b','#e8a25b'],['#8a4b2a','#d98c5f'],['#a4452c','#f0b44c']]],
-  nature:['自然・やさしい', [['#2f5d46','#9cc28a'],['#3d6b4f','#d9b86c'],['#4f7a5a','#a7c7a0']]],
-  lux:['上質・高級', [['#1a1a1a','#b8975a'],['#2b2420','#c3a46b'],['#111111','#8c8c8c']]],
-  pop:['元気・明るい', [['#d6452f','#f2b134'],['#e0603a','#2f80c4'],['#c4386a','#f0a03c']]],
-  soft:['ふんわり', [['#b0607e','#e7b7c8'],['#7a6aa8','#c9bde6'],['#c0727a','#f1c6b2']]],
+  auto:['おまかせ', null],
+  trust:['信頼・誠実', [['#1d2b4c','#c9a45c'],['#22364f','#5aa0b4'],['#1e2430','#e0573b']]],
+  warm:['あたたかい', [['#3b2a20','#b8793f'],['#5a2e1f','#e09a4f'],['#4a2c2a','#d4704a']]],
+  nature:['自然・やさしい', [['#24493a','#a9c48f'],['#2f4a3a','#c8a45a'],['#3a5240','#8fb7a0']]],
+  lux:['上質・高級', [['#1a1a1a','#b08d57'],['#2a2420','#c3a46b'],['#14213d','#b89b5e']]],
+  pop:['元気・明るい', [['#d6452f','#f2b134'],['#1f3a8a','#f25c54'],['#2d2d2d','#ff7a3d']]],
+  soft:['ふんわり', [['#7a4e63','#e3a7bb'],['#5b4b8a','#c9bde6'],['#8a5a5a','#efb8a0']]],
   modern:['モダン・シンプル', [['#222428','#2bb0a1'],['#2a2d34','#e85d4a'],['#1d1f24','#6f7bf7']]]
 };
-const FONTS = [
-  {f:"'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif", w:800, t:'太ゴシック'},
-  {f:"'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif", w:500, t:'ゴシック'},
-  {f:"'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif", w:300, t:'細ゴシック'},
-  {f:"'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif", w:700, t:'太明朝'},
-  {f:"'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif", w:400, t:'明朝'}
-];
-/* アイコン：100×100 の中に描く。c=主色、a=差し色 */
-const ICON = {
-  leaf:(c,a)=>`<path d="M18 82C18 42 46 16 86 14c0 40-26 68-68 68z" fill="${c}"/><path d="M22 78L66 34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
-  wave:(c,a)=>`<path d="M8 46c14-14 28-14 42 0s28 14 42 0" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/><path d="M8 72c14-14 28-14 42 0s28 14 42 0" fill="none" stroke="${a}" stroke-width="10" stroke-linecap="round"/>`,
-  mountain:(c,a)=>`<path d="M6 84L38 30l18 28 12-18 26 44z" fill="${c}"/><circle cx="74" cy="22" r="9" fill="${a}"/>`,
-  sun:(c,a)=>`<circle cx="50" cy="50" r="20" fill="${a}"/>${Array.from({length:12},(_,i)=>{const t=i*Math.PI/6;return `<line x1="${50+30*Math.cos(t)}" y1="${50+30*Math.sin(t)}" x2="${50+42*Math.cos(t)}" y2="${50+42*Math.sin(t)}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;}).join('')}`,
-  spark:(c,a)=>`<path d="M50 6C54 36 64 46 94 50 64 54 54 64 50 94 46 64 36 54 6 50 36 46 46 36 50 6z" fill="${c}"/><path d="M80 12c1.5 8 4 10.5 12 12-8 1.5-10.5 4-12 12-1.5-8-4-10.5-12-12 8-1.5 10.5-4 12-12z" fill="${a}"/>`,
-  house:(c,a)=>`<path d="M10 48L50 14l40 34v38H10z" fill="${c}"/><rect x="40" y="58" width="20" height="28" fill="#fff"/><rect x="66" y="22" width="10" height="18" fill="${c}"/>`,
-  cup:(c,a)=>`<path d="M16 40h56v18c0 18-12 30-28 30S16 76 16 58z" fill="${c}"/><path d="M72 46h6a12 12 0 0 1 0 24h-8" fill="none" stroke="${c}" stroke-width="8"/><path d="M34 30c-6-8 6-12 0-20M50 30c-6-8 6-12 0-20" fill="none" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`,
-  bowl:(c,a)=>`<path d="M8 46h84c0 24-18 40-42 40S8 70 8 46z" fill="${c}"/><path d="M30 38L70 10M44 38L84 16" stroke="${a}" stroke-width="5" stroke-linecap="round"/>`,
-  camera:(c,a)=>`<path d="M10 32h20l8-12h24l8 12h20v50H10z" fill="${c}"/><circle cx="50" cy="56" r="18" fill="#fff"/><circle cx="50" cy="56" r="10" fill="${a}"/>`,
-  aperture:(c,a)=>`<circle cx="50" cy="50" r="40" fill="${c}"/>${Array.from({length:6},(_,i)=>`<path d="M50 50L50 12" stroke="#fff" stroke-width="5" transform="rotate(${i*60+15} 50 50) translate(10 0)"/>`).join('')}<circle cx="50" cy="50" r="13" fill="${a}"/>`,
-  book:(c,a)=>`<path d="M8 22c16-6 30-4 40 4v60c-10-8-24-10-40-4z" fill="${c}"/><path d="M92 22c-16-6-30-4-40 4v60c10-8 24-10 40-4z" fill="${a}"/>`,
-  pen:(c,a)=>`<path d="M50 6l22 40-22 48-22-48z" fill="${c}"/><circle cx="50" cy="46" r="6" fill="#fff"/><path d="M50 52v42" stroke="#fff" stroke-width="3"/>`,
-  heart:(c,a)=>`<path d="M50 88S8 62 8 34a20 20 0 0 1 42-10 20 20 0 0 1 42 10c0 28-42 54-42 54z" fill="${c}"/><path d="M28 36a10 10 0 0 1 10-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  cross:(c,a)=>`<rect x="36" y="10" width="28" height="80" rx="8" fill="${c}"/><rect x="10" y="36" width="80" height="28" rx="8" fill="${c}"/><circle cx="50" cy="50" r="8" fill="#fff"/>`,
-  hands:(c,a)=>`<path d="M10 60c10-8 22-6 30 2l10 10 10-10c8-8 20-10 30-2L50 92z" fill="${c}"/><circle cx="50" cy="32" r="16" fill="${a}"/>`,
-  chart:(c,a)=>`<rect x="12" y="56" width="16" height="30" fill="${c}"/><rect x="38" y="40" width="16" height="46" fill="${c}"/><rect x="64" y="22" width="16" height="64" fill="${c}"/><path d="M10 44L44 18l14 10 30-20" fill="none" stroke="${a}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
-  coin:(c,a)=>`<circle cx="50" cy="50" r="40" fill="${c}"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="5"/><path d="M50 34v32M40 44h20" stroke="${a}" stroke-width="7" stroke-linecap="round"/>`,
-  pillar:(c,a)=>`<path d="M8 34L50 10l42 24z" fill="${c}"/>${[20,40,60,80].map(x=>`<rect x="${x-5}" y="40" width="10" height="38" fill="${c}"/>`).join('')}<rect x="8" y="82" width="84" height="8" fill="${a}"/>`,
-  bag:(c,a)=>`<path d="M16 34h68l-6 54H22z" fill="${c}"/><path d="M34 34v-6a16 16 0 0 1 32 0v6" fill="none" stroke="${a}" stroke-width="7"/>`,
-  shop:(c,a)=>`<path d="M10 16h80l6 22H4z" fill="${a}"/><rect x="14" y="38" width="72" height="48" fill="${c}"/><rect x="42" y="56" width="16" height="30" fill="#fff"/>`,
-  flower:(c,a)=>`${Array.from({length:5},(_,i)=>{const t=i*2*Math.PI/5-Math.PI/2;return `<circle cx="${50+24*Math.cos(t)}" cy="${50+24*Math.sin(t)}" r="18" fill="${c}"/>`;}).join('')}<circle cx="50" cy="50" r="12" fill="${a}"/>`,
-  drop:(c,a)=>`<path d="M50 8C30 38 20 52 20 64a30 30 0 0 0 60 0C80 52 70 38 50 8z" fill="${c}"/><path d="M36 66a14 14 0 0 0 14 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  code:(c,a)=>`<path d="M34 24L10 50l24 26M66 24l24 26-24 26" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 16L44 84" stroke="${a}" stroke-width="8" stroke-linecap="round"/>`,
-  gear:(c,a)=>`${Array.from({length:8},(_,i)=>`<rect x="43" y="4" width="14" height="22" rx="3" fill="${c}" transform="rotate(${i*45} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="32" fill="${c}"/><circle cx="50" cy="50" r="13" fill="${a}"/>`,
-  node:(c,a)=>`<path d="M24 24L76 50 24 76" fill="none" stroke="${c}" stroke-width="6"/><circle cx="24" cy="24" r="13" fill="${c}"/><circle cx="76" cy="50" r="13" fill="${a}"/><circle cx="24" cy="76" r="13" fill="${c}"/>`,
-  frame:(c,a)=>`<path d="M10 10h34v12H22v22H10zM90 90H56V78h22V56h12z" fill="${c}"/><rect x="34" y="34" width="32" height="32" fill="${a}"/>`,
-  key:(c,a)=>`<circle cx="32" cy="50" r="22" fill="${c}"/><circle cx="32" cy="50" r="8" fill="#fff"/><path d="M50 50h42v14M78 50v10" fill="none" stroke="${c}" stroke-width="10"/>`
+/* おまかせ：いろいろな雰囲気の色を順に使う（案ごとに色が変わる） */
+const AUTO_PALS = [['trust',0],['warm',0],['nature',0],['lux',0],['modern',1],['trust',2],['warm',1],['nature',1],['lux',2],['soft',1],['modern',0],['pop',1]].map(([m, i]) => MOODS[m][1][i]);
+/* 字体（どれも無料の Google Fonts） */
+const F = {
+  serifEn:{f:"'Cormorant Garamond',serif", w:600},
+  serifEnI:{f:"'Cormorant Garamond',serif", w:500, i:1},
+  marcellus:{f:"'Marcellus',serif", w:400},
+  sansEn:{f:"'Outfit',sans-serif", w:700},
+  sansEnM:{f:"'Outfit',sans-serif", w:500},
+  mincho:{f:"'Shippori Mincho',serif", w:700},
+  minchoM:{f:"'Shippori Mincho',serif", w:500},
+  oldMincho:{f:"'Zen Old Mincho',serif", w:900},
+  gothic:{f:"'Zen Kaku Gothic New',sans-serif", w:700},
+  gothicM:{f:"'Zen Kaku Gothic New',sans-serif", w:500},
+  maru:{f:"'Zen Maru Gothic',sans-serif", w:700},
+  dela:{f:"'Dela Gothic One',sans-serif", w:400}
 };
-/* 図形（字を入れる台）：100×100 */
-const SHAPES = {
-  circle:c=>`<circle cx="50" cy="50" r="48" fill="${c}"/>`,
-  roundsq:c=>`<rect x="2" y="2" width="96" height="96" rx="24" fill="${c}"/>`,
-  hex:c=>`<path d="M50 2l42 24v48L50 98 8 74V26z" fill="${c}"/>`,
-  diamond:c=>`<rect x="17" y="17" width="66" height="66" rx="8" fill="${c}" transform="rotate(45 50 50)"/>`,
-  shield:c=>`<path d="M50 2l44 14v30c0 28-20 44-44 52C26 90 6 74 6 46V16z" fill="${c}"/>`,
-  arch:c=>`<path d="M6 98V48a44 44 0 0 1 88 0v50z" fill="${c}"/>`
-};
-const RINGS = {
-  circle:c=>`<circle cx="50" cy="50" r="45" fill="none" stroke="${c}" stroke-width="6"/>`,
-  roundsq:c=>`<rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="${c}" stroke-width="6"/>`,
-  hex:c=>`<path d="M50 5l39 22.5v45L50 95 11 72.5v-45z" fill="none" stroke="${c}" stroke-width="6"/>`,
-  double:c=>`<circle cx="50" cy="50" r="46" fill="none" stroke="${c}" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="${c}" stroke-width="1.5"/>`
-};
+/* 字体を読み終えてから案を描く（読み終える前は字の幅を測れない） */
+let fontsP = null;
+function fontsReady(text){
+  const t = (text || '') + 'Aa';
+  return Promise.all(Object.values(F).map(f => document.fonts.load((f.i ? 'italic ' : '') + f.w + ' 20px ' + f.f, t).catch(() => null)));
+}
 
-/* ── 文字の幅（キャンバスで測る）── */
+/* ── 文字の幅と、SVG の部品 ── */
 const mctx = document.createElement('canvas').getContext('2d');
-function tw(text, font, size, ls){ mctx.font = font.w + ' ' + size + 'px ' + font.f; return mctx.measureText(text).width + Math.max(0, [...text].length - 1) * (ls || 0); }
-function textEl(text, x, y, font, size, fill, opt){
-  opt = opt || {};
-  return `<text x="${x}" y="${y}" font-family="${esc(font.f)}" font-weight="${font.w}" font-size="${size}" fill="${fill}"${opt.ls ? ` letter-spacing="${opt.ls}"` : ''}${opt.anchor ? ` text-anchor="${opt.anchor}"` : ''} dominant-baseline="central">${esc(text)}</text>`;
+function tw(t, font, size, ls){ mctx.font = (font.i ? 'italic ' : '') + font.w + ' ' + size + 'px ' + font.f; return mctx.measureText(t).width + Math.max(0, [...t].length - 1) * (ls || 0); }
+function fit(t, font, max, maxW, ls){ let s = max; while (s > 8 && tw(t, font, s, typeof ls === 'function' ? ls(s) : ls) > maxW) s -= .5; return s; }
+function T(t, x, y, font, size, fill, o){
+  o = o || {};
+  return `<text x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" font-family="${font.f}" font-weight="${font.w}"${font.i ? ' font-style="italic"' : ''} font-size="${+size.toFixed(1)}" fill="${fill}"${o.ls ? ` letter-spacing="${+o.ls.toFixed(2)}"` : ''} text-anchor="${o.a || 'middle'}"${o.v ? ' writing-mode="vertical-rl"' : ''} dominant-baseline="central">${esc(t)}</text>`;
 }
-function svg(w, h, inner){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${inner}</svg>`; }
+function svg(w, h, inner, bg){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : ''}${inner}</svg>`; }
 
-/* 頭文字：英字なら単語の頭（2文字まで）、日本語なら最初の1文字 */
-function initials(name){
-  const s = String(name || '').trim();
-  const words = s.split(/[\s　・]+/).filter(Boolean);
-  if (/^[A-Za-z0-9]/.test(s)){
-    const ini = words.filter(w => /^[A-Za-z0-9]/.test(w)).map(w => w[0].toUpperCase()).join('');
-    if (ini.length >= 2) return ini.slice(0, 2);
-    const caps = s.replace(/[^A-Z]/g, ''); if (caps.length >= 2) return caps.slice(0, 2);
-    return s.slice(0, 1).toUpperCase();
+/* ── 名前から：英字（ローマ字）・頭文字 ── */
+const KANA = {'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'o','ん':'n','が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po','ゔ':'vu'};
+const SMALL_Y = {'ゃ':'a','ゅ':'u','ょ':'o'}, SMALL_V = {'ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o'};
+function kanaToRomaji(s){
+  const h = [...s].map(ch => { const c = ch.codePointAt(0); return c >= 0x30a1 && c <= 0x30f6 ? String.fromCodePoint(c - 0x60) : ch; });
+  let out = '', dbl = false;
+  for (let i = 0; i < h.length; i++){
+    const ch = h[i];
+    if (ch === 'っ'){ dbl = true; continue; }
+    if (ch === 'ー') continue;
+    if (SMALL_Y[ch] && out){ out = out.replace(/(sh|ch|j)i$/, '$1').replace(/i$/, 'y') + SMALL_Y[ch]; continue; }
+    if (SMALL_V[ch] && out){ out = out.replace(/[uie]$/, '') + SMALL_V[ch]; continue; }
+    let r = KANA[ch];
+    if (r == null){ out += ch; dbl = false; continue; }
+    if (dbl){ r = (r.startsWith('ch') ? 't' : r[0]) + r; dbl = false; }
+    out += r;
   }
-  return [...s.replace(/^(株式会社|有限会社|合同会社)/, '').trim()][0] || '';
+  return out;
 }
-
-/* ── 1案を組み立てる。mark=名刺の左上に入れる部分、full=ロゴ全体 ── */
-function compose(o){
-  const {name, letters, tag, font, c, a, kind, shape, icon} = o;
-  const lsz = letters.length > 1 ? 40 : 50;
-  const markBadge = () => SHAPES[shape](c) + textEl(letters, 50, 52, font, lsz, '#fff', {anchor:'middle'});
-  const markRing = () => RINGS[shape](c) + textEl(letters, 50, 52, font, lsz - 4, c, {anchor:'middle'});
-  const markIcon = () => ICON[icon](c, a);
-  const markOf = {badge:markBadge, ring:markRing, icon:markIcon, word:null, spaced:null};
-  const nameFont = font, nsz = 44;
-  const nw = tw(name, nameFont, nsz, kind === 'spaced' ? 10 : 1);
-  const tsz = 15, tf = FONTS[1], tW = tag ? tw(tag, tf, tsz, 3) : 0;
-  let full;
-  if (kind === 'word'){
-    // 文字だけのロゴ：最初の1文字を差し色、下に短い線
-    const chars = [...name], first = chars[0], rest = chars.slice(1).join('');
-    const fw = tw(first, nameFont, nsz, 1), W = Math.max(nw, tW) + 20, H = tag ? 120 : 90;
-    full = svg(Math.ceil(W), H, textEl(first, 10, 42, nameFont, nsz, a, {ls:1}) + textEl(rest, 10 + fw, 42, nameFont, nsz, c, {ls:1})
-      + `<rect x="10" y="74" width="${Math.min(70, nw * .3)}" height="5" fill="${a}"/>` + (tag ? textEl(tag, 10 + Math.min(70, nw * .3) + 12, 77, tf, tsz, c, {ls:3}) : ''));
-    return {full, mark:null, kind};
-  }
-  if (kind === 'spaced'){
-    const W = Math.max(nw, tW) + 40, H = tag ? 130 : 104;
-    full = svg(Math.ceil(W), H, `<rect x="20" y="10" width="${W - 40}" height="2" fill="${c}"/>` + textEl(name, W / 2, 52, nameFont, nsz, c, {anchor:'middle', ls:10})
-      + `<rect x="20" y="92" width="${W - 40}" height="2" fill="${a}"/>` + (tag ? textEl(tag, W / 2, 114, tf, tsz, c, {anchor:'middle', ls:4}) : ''));
-    return {full, mark:null, kind};
-  }
-  const mark = markOf[kind]();
-  if (o.layout === 'stack'){
-    const W = Math.max(160, nw + 24, tW + 24), H = tag ? 250 : 220;
-    full = svg(Math.ceil(W), H, `<g transform="translate(${W / 2 - 55} 6) scale(1.1)">${mark}</g>` + textEl(name, W / 2, 162, nameFont, nsz * .9, c, {anchor:'middle', ls:1}) + (tag ? textEl(tag, W / 2, 210, tf, tsz, a === '#fff' ? c : a, {anchor:'middle', ls:3}) : ''));
-  } else {
-    const W = 120 + Math.max(nw, tW) + 16, H = 110;
-    full = svg(Math.ceil(W), H, `<g transform="translate(6 5)">${mark}</g>` + textEl(name, 122, tag ? 44 : 56, nameFont, nsz, c, {ls:1}) + (tag ? textEl(tag, 124, 84, tf, tsz, a, {ls:3}) : ''));
-  }
-  return {full, mark:svg(100, 100, mark), kind};
+const isKana = ch => /[ぁ-ゖァ-ヺー]/.test(ch);
+const isLatin = s => /^[\x20-\x7e]+$/.test(s);
+const cap = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+function stripCo(s){ return s.replace(/^(株式会社|有限会社|合同会社|一般社団法人|\(株\)|（株）)\s*|\s*(株式会社|有限会社|合同会社|\(株\)|（株）)$/g, '').trim() || s; }
+/* 英字：入力があればそれ。英字の名前ならそのまま。かなだけ、またはかなが2字以上あれば、かなの部分をローマ字に */
+function autoEn(name){
+  const s = stripCo(name);
+  if (isLatin(s)) return s;
+  const runs = s.match(/[ぁ-ゖァ-ヺー]+/g) || [];
+  const kanaLen = runs.join('').length;
+  if (!kanaLen || (kanaLen < 2)) return '';
+  return cap(runs.map(kanaToRomaji).join(' '));
+}
+function data(input){
+  const jp = input.name.trim(), core = stripCo(jp);
+  const en = (input.en || '').trim() || autoEn(jp);
+  const latinName = isLatin(core);
+  const words = en.split(/[\s・]+/).filter(Boolean);
+  const ini = (input.letters || '').trim() || (en ? (words.length > 1 && words[0].length <= 4 ? words.slice(0, 2).map(w => w[0]).join('') : words[0][0]).toUpperCase() : '');
+  const kj = latinName ? '' : (input.letters && !isLatin(input.letters) ? [...input.letters][0] : [...core][0]);
+  return {jp, core, en, latinName, ini, kj, tag:(input.tag || '').trim()};
 }
 
-/* 種から乱数（同じ入力なら同じ案。「もっと見る」で種を変える） */
+/* ── 型：1つの案を組み立てる。返り値 {full, mark}（mark＝名刺の左上に入れるマークだけ。無い型は null） ── */
+const W = 420, H = 236;
+const TYPES = {
+  // 文字・上品：英字の明朝体を広く空け、細い線と日本語を小さく（英字が無ければ日本語を主に）
+  elegant(d, v){
+    const main = d.en ? d.en.toUpperCase() : d.core, mf = d.en ? (v.alt ? F.marcellus : F.serifEn) : F.mincho;
+    const lsk = d.en ? .22 : .3, sz = fit(main, mf, d.en ? 36 : 40, W - 56, s => s * lsk);
+    const sub = d.en ? (d.latinName ? d.tag : d.core) : (d.tag || '');
+    const y = sub ? 98 : 118;
+    return {full:svg(W, H, T(main, W / 2, y, mf, sz, d.c, {ls:sz * lsk}) + (sub ? `<rect x="${W / 2 - 22}" y="${y + sz * .8}" width="44" height="1.5" fill="${d.a}"/>` + T(sub, W / 2, y + sz * .8 + 30, d.en ? F.minchoM : F.minchoM, fit(sub, F.minchoM, 18, W - 80, 6), d.c, {ls:6}) : '')), mark:null};
+  },
+  // 文字・モダン：小文字の幾何学的な英字＋差し色の点
+  modern(d, v){
+    const main = d.en ? d.en.toLowerCase() : d.core, mf = d.en ? F.sansEn : (v.alt ? F.maru : F.gothic), ls = d.en ? -1 : 2;
+    const sz = fit(main, mf, 50, W - 80, ls), w = tw(main, mf, sz, ls), x0 = (W - w - 14) / 2;
+    const sub = d.en ? (d.latinName ? d.tag : d.core) : d.tag, y = sub ? 104 : 118;
+    return {full:svg(W, H, T(main, x0, y, mf, sz, d.c, {a:'start', ls}) + `<circle cx="${(x0 + w + 9).toFixed(1)}" cy="${(y + sz * .28).toFixed(1)}" r="${(sz * .11).toFixed(1)}" fill="${d.a}"/>` + (sub ? T(sub, x0 + 2, y + sz * .5 + 26, F.gothicM, fit(sub, F.gothicM, 17, W - 80, 4), '#8a8a8a', {a:'start', ls:4}) : '')), mark:null};
+  },
+  // 和・縦書き＋判子（日本語の名前だけ）
+  tate(d){
+    if (d.latinName) return null;
+    const n = [...d.core].length, sz = Math.min(40, 190 / n), len = n * sz * 1.16, top = (H - len) / 2;
+    const sx = W / 2 + 22, sy = top + len - 24;
+    return {full:svg(W, H, T(d.core, W / 2 - 8, H / 2, F.mincho, sz, d.c, {v:1, ls:sz * .16}) + `<rect x="${sx}" y="${sy.toFixed(1)}" width="28" height="28" rx="3" fill="${d.a}"/>` + T(d.kj, sx + 14, sy + 14, F.oldMincho, 18, '#fff')),
+      mark:svg(100, 100, `<rect x="4" y="4" width="92" height="92" rx="10" fill="${d.a}"/>` + T(d.kj, 50, 52, F.oldMincho, 62, '#fff'))};
+  },
+  // 円のエンブレム：円にそって英字（無ければ日本語）、真ん中に頭文字
+  emblem(d){
+    const cx = W / 2, cy = H / 2, r = 100, band = 30, top = (d.en || d.core).toUpperCase(), bot = d.en ? (d.latinName ? d.tag : d.core) : d.tag;
+    const topF = d.en ? F.marcellus : F.minchoM, p1 = r - band + 8, p2 = r - 8;
+    const fs = Math.min(16, fit(top, topF, 16, Math.PI * p1 * .62, 3)), fj = bot ? Math.min(13, fit(bot, F.minchoM, 13, Math.PI * p2 * .36, 4)) : 0;
+    const center = d.en ? d.ini : d.kj, cf = d.en ? F.serifEnI : F.oldMincho, csz = center.length > 1 ? 40 : 52;
+    const ring = (cxx, cyy, rr, id) => `<circle cx="${cxx}" cy="${cyy}" r="${rr}" fill="none" stroke="${d.c}" stroke-width="2.6"/><circle cx="${cxx}" cy="${cyy}" r="${rr - band}" fill="none" stroke="${d.c}" stroke-width="1.1"/>`
+      + `<defs><path id="t${id}" d="M ${cxx - p1} ${cyy} A ${p1} ${p1} 0 0 1 ${cxx + p1} ${cyy}"/><path id="b${id}" d="M ${cxx - p2} ${cyy} A ${p2} ${p2} 0 0 0 ${cxx + p2} ${cyy}"/></defs>`
+      + `<text font-family="${topF.f}" font-weight="${topF.w}" font-size="${fs}" letter-spacing="3" fill="${d.c}"><textPath href="#t${id}" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>`
+      + (bot ? `<text font-family="${F.minchoM.f}" font-weight="${F.minchoM.w}" font-size="${fj}" letter-spacing="4" fill="${d.c}"><textPath href="#b${id}" startOffset="50%" text-anchor="middle">${esc(bot)}</textPath></text>` : '')
+      + T(center, cxx, cyy + 2, cf, csz, d.c) + `<circle cx="${cxx - rr + band / 2}" cy="${cyy}" r="2.8" fill="${d.a}"/><circle cx="${cxx + rr - band / 2}" cy="${cyy}" r="2.8" fill="${d.a}"/>`;
+    const full = svg(W, H, ring(cx, cy, r, d.id));
+    return {full, mark:svg(2 * r + 8, 2 * r + 8, ring(r + 4, r + 4, r, d.id + 'm'))};
+  },
+  // 頭文字マーク（幾何）：角丸か円の台に頭文字、角に差し色
+  monogram(d, v){
+    const ch = d.en ? d.ini : d.kj, chF = d.en ? (v.alt ? F.serifEn : F.sansEn) : F.oldMincho;
+    const round = v.alt, s = 92, x = 30, y = (H - s) / 2, id = d.id;
+    const base = round ? `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s / 2}" fill="${d.c}"/>` : `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="22" fill="${d.c}"/>`;
+    const deco = round ? `<circle cx="${x + s * .84}" cy="${y + s * .16}" r="${s * .13}" fill="${d.a}"/>` : `<clipPath id="cl${id}"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="22"/></clipPath><circle clip-path="url(#cl${id})" cx="${x + s}" cy="${y}" r="${s * .4}" fill="${d.a}"/>`;
+    const chs = ch.length > 1 ? 40 : 54, tx = x + s + 22, maxW = W - tx - 20;
+    const sz = fit(d.core, F.gothic, 32, maxW, 2), sub = d.en ? (d.latinName ? d.tag : d.en.toUpperCase()) : d.tag;
+    const markInner = (ox, oy) => (round ? `<circle cx="${ox + s / 2}" cy="${oy + s / 2}" r="${s / 2}" fill="${d.c}"/><circle cx="${ox + s * .84}" cy="${oy + s * .16}" r="${s * .13}" fill="${d.a}"/>` : `<clipPath id="cm${id}"><rect x="${ox}" y="${oy}" width="${s}" height="${s}" rx="22"/></clipPath><rect x="${ox}" y="${oy}" width="${s}" height="${s}" rx="22" fill="${d.c}"/><circle clip-path="url(#cm${id})" cx="${ox + s}" cy="${oy}" r="${s * .4}" fill="${d.a}"/>`)
+      + T(ch, ox + s / 2 - (round ? 0 : 2), oy + s / 2 + 3, chF, chs, '#fff');
+    return {full:svg(W, H, base + deco + T(ch, x + s / 2 - (round ? 0 : 2), y + s / 2 + 3, chF, chs, '#fff') + T(d.core, tx, H / 2 - (sub ? 13 : 0), F.gothic, sz, d.c, {a:'start', ls:2}) + (sub ? T(sub, tx + 2, H / 2 + 22, F.sansEnM, fit(sub, F.sansEnM, 13, maxW, 3.5), '#8a8a8a', {a:'start', ls:3.5}) : '')),
+      mark:svg(s + 4, s + 4, markInner(2, 2))};
+  },
+  // 業種の線画マーク：細い線の絵＋丸ゴシック（縦に積む／横に並べる）
+  line(d, v){
+    const icon = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${d.c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${INDUSTRIES[d.ind][1]}</g><circle cx="${x + 46 * k}" cy="${y + 6 * k}" r="${3.6 * k / 1.3}" fill="${d.a}"/>`;
+    const sub = d.en ? (d.latinName ? d.tag : d.en.toUpperCase()) : d.tag;
+    const mark = svg(56, 52, icon(2, 2, 1));
+    if (v.alt){
+      const tx = 136, maxW = W - tx - 20, sz = fit(d.core, F.maru, 30, maxW, 3);
+      return {full:svg(W, H, icon(40, H / 2 - 36, 1.5) + T(d.core, tx, H / 2 - (sub ? 12 : 0), F.maru, sz, d.c, {a:'start', ls:3}) + (sub ? T(sub, tx + 2, H / 2 + 22, F.sansEnM, fit(sub, F.sansEnM, 12, maxW, 4), '#8a8a8a', {a:'start', ls:4}) : '')), mark};
+    }
+    const sz = fit(d.core, F.maru, 28, W - 60, 3);
+    return {full:svg(W, H, icon(W / 2 - 31, 26, 1.3) + T(d.core, W / 2, 26 + 64 + 44, F.maru, sz, d.c, {ls:3}) + (sub ? T(sub, W / 2, 26 + 64 + 80, F.sansEnM, fit(sub, F.sansEnM, 12, W - 60, 4), '#8a8a8a', {ls:4}) : '')), mark};
+  },
+  // 日本語の頭文字マーク：太い明朝の1字を細い円と差し色の弧で囲む（英字の名前は英字の頭文字）
+  kanji(d){
+    const ch = d.latinName ? d.ini : d.kj, chF = d.latinName ? F.serifEnI : F.oldMincho;
+    const cx = 92, cy = H / 2, r = 54, tx = cx + r + 26, maxW = W - tx - 18, sz = fit(d.core, F.mincho, 32, maxW, 3);
+    const sub = d.en && !d.latinName ? d.en.toUpperCase() : d.tag;
+    const m = (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${d.c}" stroke-width="1.8"/><path d="M ${x - r - 8} ${y} A ${r + 8} ${r + 8} 0 0 1 ${x} ${y - r - 8}" fill="none" stroke="${d.a}" stroke-width="4.5" stroke-linecap="round"/>` + T(ch, x, y + 2, chF, ch.length > 1 ? 40 : 54, d.c);
+    return {full:svg(W, H, m(cx, cy) + T(d.core, tx, cy - (sub ? 12 : 0), F.mincho, sz, d.c, {a:'start', ls:3}) + (sub ? `<rect x="${tx + 1}" y="${cy + 16}" width="26" height="1.5" fill="${d.a}"/>` + T(sub, tx + 36, cy + 17, F.serifEn, fit(sub, F.serifEn, 14, maxW - 36, 3), d.c, {a:'start', ls:3}) : '')),
+      mark:svg(2 * r + 22, 2 * r + 22, m(r + 13, r + 13))};
+  },
+  // 太字・色の地：色の地に白抜きの太字
+  bold(d, v){
+    const main = d.core, mf = d.latinName ? F.sansEn : F.dela, ls = 1, sz = fit(main, mf, 46, W - 70, ls), w = tw(main, mf, sz, ls);
+    // 差し色の地は、白い字が読める濃さのときだけ（薄い色なら主色の地にする）
+    const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255; };
+    const useA = v.alt && lum(d.a) < .58;
+    const bg = useA ? d.a : d.c, fg = '#fff', ul = useA ? d.c : d.a, sub = d.en && !d.latinName ? d.en.toUpperCase() : d.tag, y = sub ? 102 : 114;
+    return {full:svg(W, H, T(main, W / 2, y, mf, sz, fg, {ls}) + `<rect x="${(W / 2 - w / 2).toFixed(1)}" y="${(y + sz * .62).toFixed(1)}" width="${Math.min(90, w * .35).toFixed(1)}" height="6" fill="${ul}"/>` + (sub ? T(sub, W / 2, y + sz * .62 + 40, F.sansEn, fit(sub, F.sansEn, 13, W - 70, 4), 'rgba(255,255,255,.8)', {ls:4}) : ''), bg), mark:null, dark:true};
+  }
+};
+const TYPE_NAME = {elegant:'文字・上品', modern:'文字・モダン', tate:'和・縦書き', emblem:'エンブレム', monogram:'頭文字マーク', line:'線画マーク', kanji:'頭文字マーク', bold:'太字'};
+/* 1回に出す12案の並び（[型, 別の形か]） */
+const PLAN = [['elegant',0],['monogram',0],['tate',0],['emblem',0],['modern',0],['line',0],['kanji',0],['bold',0],['line',1],['monogram',1],['elegant',1],['bold',1]];
+
+/* 種から乱数（同じ入力なら同じ案。「ほかの案を見る」で種を変える） */
 function rng(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 function hash(s){ let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619); return h >>> 0; }
 function ideas(input, round){
-  const r = rng(hash(JSON.stringify(input)) + round * 7919), pick = arr => arr[Math.floor(r() * arr.length)];
-  const icons = INDUSTRIES[input.ind][1], pals = MOODS[input.mood][1];
-  const plan = ['badge','icon','word','ring','icon','spaced','badge','icon','ring','word','icon','badge'];
+  const base = data(input), r = rng(hash(JSON.stringify(input)) + round * 7919);
+  const pals = input.mood === 'auto' ? AUTO_PALS : MOODS[input.mood][1];
+  const off = Math.floor(r() * pals.length);
+  const plan = PLAN.map(([t, alt]) => [t, round % 2 ? 1 - alt : alt]);
   const out = [];
-  plan.forEach((kind, i) => {
-    const [c, a] = pals[(i + round) % pals.length];
-    const font = kind === 'spaced' ? pick([FONTS[2], FONTS[4]]) : kind === 'badge' ? pick([FONTS[0], FONTS[3], FONTS[1]]) : pick(FONTS);
-    out.push(compose({name:input.name, letters:input.letters || initials(input.name), tag:input.tag, font, c, a, kind,
-      shape: kind === 'ring' ? pick(Object.keys(RINGS)) : pick(Object.keys(SHAPES)),
-      icon: icons[(i + round * 3) % icons.length],
-      layout: r() < .35 ? 'stack' : 'side'}));
+  plan.forEach(([type, alt], i) => {
+    const [c, a] = pals[(i + off + round) % pals.length];
+    const res = TYPES[type](Object.assign({id:round + '_' + i, ind:input.ind, c, a}, base), {alt});
+    if (res) out.push(Object.assign(res, {type, label:TYPE_NAME[type]}));
   });
   return out;
 }
 
-/* ── 名刺アプリ用の線データにする（文字も輪郭にする）── */
-function toCanvas(svgText, scale){
-  return new Promise((ok, ng) => {
-    const m = svgText.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), w = +m[1], h = +m[2];
-    const im = new Image();
-    im.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok(c); };
-    im.onerror = ng;
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
-  });
+/* ── 字体を SVG の中に入れる（保存した画像・名刺に渡すロゴでも同じ字になるように）
+   入力した名前は外へ送らない。Google Fonts からは、字体のファイルを分けた区切りごとに読むだけ ── */
+const GF = 'https://fonts.googleapis.com/css2?family=', ONE_WEIGHT = {'Marcellus':1, 'Dela Gothic One':1};
+const cssCache = {}, fileCache = {};
+function faceCss(fam, w, it){
+  const k = fam + '|' + w + '|' + it;
+  if (!cssCache[k]){
+    const q = fam.replace(/ /g, '+') + (ONE_WEIGHT[fam] ? '' : it ? ':ital,wght@1,' + w : ':wght@' + w);
+    cssCache[k] = fetch(GF + q + '&display=block').then(r => r.ok ? r.text() : '').catch(() => { delete cssCache[k]; return ''; });
+  }
+  return cssCache[k];
 }
+function ranges(s){
+  return s.split(',').map(x => { x = x.trim().replace(/^U\+/i, ''); if (x.includes('?')) return [parseInt(x.replace(/\?/g, '0'), 16), parseInt(x.replace(/\?/g, 'f'), 16)]; const [a, b] = x.split('-'); return [parseInt(a, 16), parseInt(b || a, 16)]; });
+}
+function fileData(url){
+  if (!fileCache[url]) fileCache[url] = fetch(url).then(r => r.arrayBuffer()).then(buf => {
+    const u = new Uint8Array(buf); let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return 'data:font/woff2;base64,' + btoa(s);
+  }).catch(() => { delete fileCache[url]; return ''; });
+  return fileCache[url];
+}
+const embedCache = new Map();
+function embedFonts(svgText){
+  if (!embedCache.has(svgText)) embedCache.set(svgText, (async () => {
+    const faces = new Map();
+    svgText.replace(/font-family="'([^']+)'[^"]*" font-weight="(\d+)"( font-style="italic")?/g, (m, f, w, i) => { faces.set(f + w + (i ? 'i' : ''), [f, w, !!i]); return m; });
+    const chars = new Set();
+    svgText.replace(/>([^<>]+)</g, (m, t) => { for (const ch of t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')) chars.add(ch.codePointAt(0)); return m; });
+    let css = '';
+    for (const [f, w, it] of faces.values()){
+      const txt = await faceCss(f, w, it);
+      for (const blk of txt.split('@font-face').slice(1)){
+        const ur = (blk.match(/unicode-range:\s*([^;]+);/) || [])[1], url = (blk.match(/url\(([^)]+)\)/) || [])[1];
+        if (!url) continue;
+        if (ur){ const rs = ranges(ur); let hit = false; for (const c of chars){ if (rs.some(([a, b]) => c >= a && c <= b)){ hit = true; break; } } if (!hit) continue; }
+        const dataUrl = await fileData(url); if (!dataUrl) continue;
+        css += `@font-face{font-family:'${f}';font-style:${it ? 'italic' : 'normal'};font-weight:${w};src:url(${dataUrl}) format('woff2');${ur ? `unicode-range:${ur};` : ''}}`;
+      }
+    }
+    return css ? svgText.replace(/(<svg[^>]*>)/, `$1<defs><style>${css}</style></defs>`) : svgText;
+  })());
+  return embedCache.get(svgText);
+}
+
+/* ── 画像にする・名刺アプリ用の線データにする ── */
+async function toCanvas(svgText, scale, pad){
+  pad = pad || 0;
+  const s = await embedFonts(svgText);
+  const m = s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), w = +m[1], h = +m[2];
+  const im = new Image();
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  await im.decode();
+  await new Promise(ok => setTimeout(ok, 60));
+  const c = document.createElement('canvas'), k = 1 + pad * 2;
+  c.width = Math.round(w * scale * k); c.height = Math.round(h * scale * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, w * scale * pad, h * scale * pad, w * scale, h * scale);
+  return c;
+}
+async function vectorOne(svgText){
+  // まわりに白い余白を足してから読む（濃い色の面が半分を超えると、濃い色を地と取り違えるため）
+  const pad = .35, c = await toCanvas(svgText, 4, pad), A = Scan.analyze(c), f = pad / (1 + pad * 2), g = 1 / (1 + pad * 2);
+  return Scan.vectorize(c, {x:f, y:f, w:g, h:g}, A, 2400);
+}
+/* 色ごとに分けて読む：ほかの色を白にした絵を1色ずつ線にして重ねる（小さな差し色も消えず、色も元のまま） */
 async function vectorOf(svgText){
-  const c = await toCanvas(svgText, 4), A = Scan.analyze(c);
-  return Scan.vectorize(c, {x:0, y:0, w:1, h:1}, A, 2400);
+  const cols = [...new Set((svgText.match(/(?:fill|stroke)="(#[0-9a-fA-F]{6})"/g) || []).map(s => s.slice(-8, -1).toLowerCase()))].filter(x => x !== '#ffffff').slice(0, 3);   // 名刺アプリが受け取るのは3色まで
+  if (cols.length < 2) return vectorOne(svgText);
+  let out = null;
+  for (const col of cols){
+    const one = svgText.replace(/(fill|stroke)="(#[0-9a-fA-F]{6})"/g, (m, k, v) => v.toLowerCase() === col ? m : `${k}="#ffffff"`).replace(/rgba\([^)]*\)/g, '#ffffff');
+    const L = await vectorOne(one);
+    if (!L) continue;
+    const p = L.p.map(x => [col, x[1]]);
+    if (!out) out = {w:L.w, h:L.h, p}; else out.p.push(...p);
+  }
+  if (!out) return null;
+  // 名刺の色に使う色：いちばん鮮やかな色
+  const sat = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b); return mx ? (mx - Math.min(r, g, b)) / mx : 0; };
+  out.color = cols.slice().sort((a, b) => sat(b) - sat(a))[0];
+  return out;
 }
 function logoSvg(L){ return svg(L.w, L.h, L.p.map(p => `<path d="${p[1]}" fill="${p[0]}" fill-rule="evenodd"/>`).join('')); }
 
@@ -688,20 +828,22 @@ function sendToMeishi(L, label){
 }
 function download(name, blob){ const a = el('a', {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 async function savePng(svgText, name){ const c = await toCanvas(svgText, 4); c.toBlob(b => download(name + '.png', b), 'image/png'); }
+async function saveSvg(svgText, name){ download(name + '.svg', new Blob([await embedFonts(svgText)], {type:'image/svg+xml'})); }
 
 /* ── 画面 ── */
 let tab = 'make';
-const state = {name:'', letters:'', tag:'', ind:'other', mood:'trust', round:0};
+const state = Object.assign({name:'', en:'', letters:'', tag:'', ind:'other', mood:'auto', round:0}, LS.get('logoMaker', {}));
+state.round = 0;
 function render(){
   $app.replaceChildren(
     el('div', {class:'eyebrow'}, 'LOGO MAKER'),
     el('h1', {}, 'ロゴを作って、', el('br'), 'そのまま名刺に。'),
-    el('p', {class:'lead'}, '名前と業種を入れるだけで、ロゴ案がすぐに出ます。持っているロゴの画像や紙の名刺からの取り込みもできます。無料・登録不要です。'),
+    el('p', {class:'lead'}, '名前を入れるだけで、プロの型で組んだロゴ案がすぐに出ます。持っているロゴの画像や紙の名刺からの取り込みもできます。無料・登録不要です。'),
     el('div', {class:'tabs', role:'tablist'},
-      [['make','情報から作る'],['scan','画像から取り込む']].map(([k, t]) => el('button', {class:tab === k ? 'on' : null, role:'tab', 'aria-selected':String(tab === k), onclick:() => { tab = k; render(); }}, t))),
+      [['make','名前から作る'],['scan','画像から取り込む']].map(([k, t]) => el('button', {class:tab === k ? 'on' : null, role:'tab', 'aria-selected':String(tab === k), onclick:() => { tab = k; render(); }}, t))),
     tab === 'make' ? makeView() : scanView(),
     consultBox(),
-    el('footer', {}, el('a', {href:MEISHI_URL}, 'デジタル名刺（無料）'), '　｜　画像や入力した内容は、このスマホの中だけで処理します'));
+    el('footer', {}, el('a', {href:MEISHI_URL}, 'デジタル名刺（無料）'), el('br'), '入力した名前や画像は、どこにも送りません（字体だけ Google Fonts から読み込みます）'));
 }
 function consultBox(){
   if (!CONSULT_URL) return null;
@@ -727,55 +869,73 @@ function consultHref(note){
   const i = CONSULT_URL.indexOf('#'), h = i < 0 ? CONSULT_URL : CONSULT_URL.slice(0, i), t = i < 0 ? '' : CONSULT_URL.slice(i);
   return h + (h.includes('?') ? '&' : '?') + 'msg=' + encodeURIComponent(msg) + t;
 }
-
 function makeView(){
-  const name = el('input', {type:'text', maxlength:'24', value:state.name, placeholder:'例：STカンパニー', autocomplete:'organization'});
+  const name = el('input', {type:'text', maxlength:'20', value:state.name, placeholder:'例：白浜珈琲', autocomplete:'organization', 'aria-label':'名前（会社名・屋号・お店の名前）'});
+  const en = el('input', {type:'text', maxlength:'28', value:state.en, placeholder:'例：Shirahama Coffee（かなの名前は自動）'});
   const letters = el('input', {type:'text', maxlength:'2', value:state.letters, placeholder:'自動'});
-  const tag = el('input', {type:'text', maxlength:'24', value:state.tag, placeholder:'例：SHIRAHAMA / Design Studio'});
+  const tag = el('input', {type:'text', maxlength:'24', value:state.tag, placeholder:'例：Since 2026 / Design Studio'});
   const ind = el('select', {}, Object.entries(INDUSTRIES).map(([k, v]) => el('option', {value:k, selected:state.ind === k}, v[0])));
   const moods = el('div', {class:'chips', role:'radiogroup', 'aria-label':'雰囲気'});
-  const drawMoods = () => moods.replaceChildren(...Object.entries(MOODS).map(([k, v]) => el('button', {class:state.mood === k ? 'on' : null, role:'radio', 'aria-checked':String(state.mood === k), onclick:() => { state.mood = k; drawMoods(); }}, el('i', {style:`background:linear-gradient(135deg,${v[1][0][0]} 50%,${v[1][0][1]} 50%)`}), v[0])));
+  const sw = v => v ? `linear-gradient(135deg,${v[0][0]} 50%,${v[0][1]} 50%)` : 'conic-gradient(#1d2b4c 0 25%,#b8793f 0 50%,#24493a 0 75%,#e85d4a 0)';
+  const drawMoods = () => moods.replaceChildren(...Object.entries(MOODS).map(([k, v]) => el('button', {class:state.mood === k ? 'on' : null, role:'radio', 'aria-checked':String(state.mood === k), onclick:() => { state.mood = k; drawMoods(); state.round = 0; show(); }}, el('i', {style:'background:' + sw(v[1])}), v[0])));
   drawMoods();
   const grid = el('div', {class:'grid', 'aria-live':'polite'});
+  const empty = el('div', {class:'empty'}, '名前を入れると、ここにロゴ案が出ます');
   const more = el('button', {class:'btn sub hidden'}, 'ほかの案を見る');
-  const go = el('button', {class:'btn', style:'margin-top:22px'}, 'ロゴ案を作る');
-  const sync = () => { state.name = name.value.trim(); state.letters = letters.value.trim(); state.tag = tag.value.trim(); state.ind = ind.value; };
-  const show = () => {
+  const hint = el('p', {class:'note hidden'}, '英字（ローマ字）を入れると、英字を使った案も増えます（下の「くわしく」）。');
+  let tm = 0, seq = 0;
+  const sync = () => { state.name = name.value.trim(); state.en = en.value.trim(); state.letters = letters.value.trim(); state.tag = tag.value.trim(); state.ind = ind.value; LS.set('logoMaker', {name:state.name, en:state.en, letters:state.letters, tag:state.tag, ind:state.ind, mood:state.mood}); };
+  const show = async () => {
     sync();
-    if (!state.name){ name.focus(); toast('名前を入れてください'); return; }
-    grid.replaceChildren(...ideas(state, state.round).map((d, i) => {
-      const b = el('button', {class:'opt', style:`animation-delay:${i * 40}ms`, 'aria-label':'ロゴ案 ' + (i + 1)});
-      b.innerHTML = d.full; b.addEventListener('click', () => detail(d)); return b;
+    if (!state.name){ grid.replaceChildren(); empty.classList.remove('hidden'); more.classList.add('hidden'); hint.classList.add('hidden'); return; }
+    const my = ++seq;
+    await fontsReady(state.name + state.en + state.tag + state.letters);
+    if (my !== seq) return;
+    const list = ideas({name:state.name, en:state.en, letters:state.letters, tag:state.tag, ind:state.ind, mood:state.mood}, state.round);
+    grid.replaceChildren(...list.map((d, i) => {
+      const b = el('button', {class:'opt' + (d.dark ? ' dk' : ''), style:`animation-delay:${i * 35}ms`, 'aria-label':'ロゴ案 ' + (i + 1) + '（' + d.label + '）'});
+      b.innerHTML = d.full; b.append(el('span', {class:'tg'}, d.label)); b.addEventListener('click', () => detail(d)); return b;
     }));
-    more.classList.remove('hidden');
-    grid.scrollIntoView({behavior:'smooth', block:'start'});
+    empty.classList.add('hidden'); more.classList.remove('hidden');
+    hint.classList.toggle('hidden', !!data(state).en);
   };
-  go.addEventListener('click', () => { state.round = 0; show(); });
-  more.addEventListener('click', () => { state.round++; show(); });
-  name.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
+  const later = () => { clearTimeout(tm); tm = setTimeout(() => { state.round = 0; show(); }, 350); };
+  [name, en, letters, tag].forEach(x => x.addEventListener('input', later));
+  ind.addEventListener('change', () => { state.round = 0; show(); });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter'){ name.blur(); later(); } });
+  more.addEventListener('click', () => { state.round++; show(); grid.scrollIntoView({behavior:'smooth', block:'start'}); });
+  if (state.name) setTimeout(show, 0);
   return el('section', {},
-    el('label', {class:'f'}, '名前（会社名・屋号・お店の名前）', el('b', {}, '必須')), name,
-    el('div', {class:'row'},
-      el('div', {}, el('label', {class:'f'}, 'マークの文字'), letters),
-      el('div', {style:'flex:2'}, el('label', {class:'f'}, '業種'), ind)),
-    el('label', {class:'f'}, 'ひとこと（任意）'), tag,
-    el('label', {class:'f'}, '雰囲気'), moods,
-    go, grid, more,
-    el('p', {class:'note'}, '同じ入力なら同じ案が出ます。「ほかの案を見る」で、色・書体・形が入れ替わります。'));
+    el('label', {class:'f'}, '名前（会社名・屋号・お店の名前）'), name,
+    empty, grid, hint, more,
+    el('div', {class:'refine', style:'margin-top:18px'},
+      el('h3', {}, '案を絞り込む'),
+      el('label', {class:'f'}, '業種（線画のマークが変わります）'), ind,
+      el('label', {class:'f'}, '雰囲気（色が変わります）'), moods,
+      el('details', {class:'more'}, el('summary', {}, 'くわしく（英字・マークの文字・ひとこと）'),
+        el('label', {class:'f'}, '英字（ローマ字）'), en,
+        el('div', {class:'row'},
+          el('div', {}, el('label', {class:'f'}, 'マークの文字'), letters),
+          el('div', {style:'flex:2'}, el('label', {class:'f'}, 'ひとこと'), tag)))),
+    el('p', {class:'note'}, '同じ入力なら同じ案が出ます。「ほかの案を見る」で、色と形が入れ替わります。'));
 }
 
 function detail(d){
-  const big = el('div', {class:'big'}); big.innerHTML = d.full;
+  const big = el('div', {class:'big' + (d.dark ? ' dk' : '')}); big.innerHTML = d.full;
   const status = el('div', {'aria-live':'polite'});
-  const prev = el('div', {class:'card-prev'});
+  const card = el('div', {class:'mcard'}), lg = el('div', {class:'lg'});
+  card.append(lg, el('div', {class:'nm'}, '山田 太郎'), el('div', {class:'rl'}, 'YAMADA TARO'));
   const useMark = el('input', {type:'checkbox', id:'um', checked:!!d.mark});
-  let L = null, busy = false;
+  let L = null, busy = false, ver = 0;
   const build = async () => {
-    busy = true; status.replaceChildren(el('p', {class:'note'}, '名刺用のデータを作っています…'));
-    try{ L = await vectorOf(useMark.checked && d.mark ? d.mark : d.full); }catch(e){ L = null; }
-    busy = false;
-    if (!L){ status.replaceChildren(el('div', {class:'msg ng'}, '名刺用のデータを作れませんでした。別の案でお試しください。')); return; }
-    prev.innerHTML = logoSvg(L); prev.append(el('span', {}, state.name));
+    const my = ++ver; busy = true; L = null;
+    status.replaceChildren(el('p', {class:'note'}, '名刺用のデータを作っています…'));
+    let r = null;
+    try{ r = await vectorOf(useMark.checked && d.mark ? d.mark : d.full); }catch(e){ r = null; }
+    if (my !== ver) return;
+    busy = false; L = r;
+    if (!L){ lg.replaceChildren(); status.replaceChildren(el('div', {class:'msg ng'}, '名刺用のデータを作れませんでした。別の案でお試しください。')); return; }
+    lg.innerHTML = logoSvg(L);
     status.replaceChildren();
   };
   const sh = el('div', {class:'sheet', role:'dialog', 'aria-label':'ロゴ案'}, el('div', {},
@@ -783,18 +943,17 @@ function detail(d){
     el('h2', {}, 'このロゴ案'), big,
     el('div', {class:'row'},
       el('button', {class:'btn sub', onclick:() => savePng(d.full, 'logo')}, 'PNGで保存'),
-      el('button', {class:'btn sub', onclick:() => download('logo.svg', new Blob([d.full], {type:'image/svg+xml'}))}, 'SVGで保存')),
+      el('button', {class:'btn sub', onclick:() => saveSvg(d.full, 'logo')}, 'SVGで保存')),
     el('h2', {style:'margin-top:22px'}, '名刺に入れると'),
     d.mark ? el('label', {class:'chips', for:'um', style:'gap:8px;align-items:center;font-size:14px'}, useMark, 'マークだけを名刺に使う（おすすめ）') : null,
-    prev, status,
+    card, status,
     el('div', {class:'stack'},
-      el('button', {class:'btn', onclick:() => { if (!busy && L) sendToMeishi(L, state.name); }}, 'デジタル名刺に使う'),
-      CONSULT_URL ? el('a', {class:'btn sub', href:consultHref('この案をもとに'), target:'_blank', rel:'noopener'}, 'この案の仕上げを相談する') : null)));
+      el('button', {class:'btn', onclick:() => { if (busy || !L){ toast('名刺用のデータを作っています。少しお待ちください'); return; } sendToMeishi(L, state.name); }}, 'デジタル名刺に使う'),
+      CONSULT_URL ? el('a', {class:'btn sub', href:consultHref('この案をもとに'), target:'_blank', rel:'noopener'}, 'この案をプロに仕上げてもらう（相談）') : null)));
   useMark.addEventListener('change', build);
   sh.addEventListener('click', e => { if (e.target === sh) sh.remove(); });
   document.body.append(sh); build();
 }
-
 function scanView(){
   const status = el('div', {'aria-live':'polite'});
   const crop = el('div', {class:'crop hidden'});

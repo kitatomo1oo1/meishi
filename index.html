@@ -452,6 +452,9 @@ button[disabled]{opacity:.45;cursor:default}
 .work{z-index:1}
 .work h3 .ch{display:inline-block;transform:translateY(.9em);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1) calc(var(--i) * .12s + .3s + var(--k) * .04s), opacity .4s ease calc(var(--i) * .12s + .3s + var(--k) * .04s)}
 .work h3{overflow:hidden;padding-bottom:2px}
+a.store{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+a.store::after,a.store-h h3::after{content:"↗";font-size:.8em;margin-left:.2em;color:var(--accent)}
+a.store-h{color:inherit;text-decoration:none;display:block}
 .work.in h3 .ch{transform:none;opacity:1}
 .work .blist li,.work .tags span,.work .wbody p{opacity:0;transform:translateY(8px);transition:opacity .45s ease calc(var(--i) * .12s + .7s + var(--k) * .07s), transform .45s cubic-bezier(.2,.8,.2,1) calc(var(--i) * .12s + .7s + var(--k) * .07s)}
 .work.in .blist li,.work.in .tags span,.work.in .wbody p{opacity:1;transform:none}
@@ -526,6 +529,21 @@ button[disabled]{opacity:.45;cursor:default}
 .tz-bk svg{display:block;width:100%;height:100%}
 .tz-fr{transform:rotateY(180deg);background:#fff;border:1.5px solid var(--tz);box-shadow:0 18px 40px rgba(0,0,0,.16)}
 .tz-stage.idle .tz-cd{animation:tzfloat 3.2s ease-in-out infinite}
+/* 光と粒（2026-12-02） */
+.tz-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.tz-veil{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 45%,#2b2552 0%,#110e24 62%,#07060f 100%);transition:opacity .85s ease}
+.tz-veil::after{content:"";position:absolute;left:50%;top:45%;width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,226,150,.85) 35%,rgba(255,210,120,0) 70%);transform:scale(.4);opacity:.9;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s ease}
+.tz-veil.flash::after{transform:scale(90);opacity:0}
+.tz-veil.out{opacity:0}
+.tz-stage::before{content:"";position:absolute;left:50%;top:50%;width:min(96vw,440px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;background:radial-gradient(circle,rgba(38,26,88,.95) 0%,rgba(34,24,80,.78) 30%,rgba(34,24,80,.3) 50%,rgba(34,24,80,0) 68%);opacity:0;transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tz-stage.aura::before{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.tz-stage.glow{animation:tzhover 4.2s ease-in-out infinite}
+.tz-deck.glow .tz-fr{animation:tzedge 2.8s ease-in-out infinite}
+.tz-deck.glow .tz-fr::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,244,214,.75) 50%,transparent 60%);transform:translateX(-120%);animation:tzshine 3.6s ease-in-out .3s infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes tzhover{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes tzedge{0%,100%{box-shadow:0 18px 40px rgba(0,0,0,.18),0 0 0 1px rgba(255,214,120,.5),0 0 14px 2px rgba(255,206,110,.35)}50%{box-shadow:0 22px 46px rgba(0,0,0,.2),0 0 0 1.5px rgba(255,224,150,.95),0 0 34px 8px rgba(255,206,110,.6)}}
+@keyframes tzshine{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.tz-stage.glow,.tz-deck.glow .tz-fr,.tz-deck.glow .tz-fr::after{animation:none}}
 .tz-stage.idle{height:clamp(150px,24vh,220px);margin:18px 0 0}
 @keyframes tzfloat{50%{translate:0 -6px}}
 .tz-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:14px 10px 14px;background:var(--fbg,#fff);background-image:var(--fpaper,none);color:var(--ffg,#1c1c1e)}
@@ -3397,6 +3415,42 @@ async function tzImage(t, v, rv, who, ink, st){
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 
+/* タロットの光と粒（2026-12-02 本人「タロットを開くエフェクト、またカードが出てからもエフェクトが足りない」→「神秘的な光と粒」）
+   開く時：暗い幕に光の粒が集まり、光ってから幕が消える。めくる時：粒がはじける。出た後：カードのまわりに金の粒が立ちのぼる */
+function tzFx(ov){
+  const cv = el('canvas', {class:'tz-fx', 'aria-hidden':'true'}); ov.append(cv);
+  const g = cv.getContext('2d'); let W = 0, H = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  const COL = ['255,214,120', '255,243,210', '236,188,92', '206,180,255'];
+  const ps = []; let raf = 0, last = 0, spark = null;
+  const add = p => { ps.push(p); if (!raf) raf = requestAnimationFrame(loop); };
+  function loop(t){
+    raf = -1; const dt = Math.min(3, (t - (last || t)) / 16.7 || 1); last = t;   // 描いている間は add が次のこまを重ねて頼まないように
+    g.clearRect(0, 0, W, H);
+    if (spark && ps.length < 400){ const r = spark(); if (r && r.width && Math.random() < .55) add({x:r.left + Math.random() * r.width, y:r.top + r.height * (.3 + Math.random() * .8), vx:(Math.random() - .5) * .35, vy:-(.35 + Math.random() * .8), life:0, max:70 + Math.random() * 70, r:.8 + Math.random() * 2, c:COL[ps.length % 4], tw:Math.random() * 6}); }
+    for (let i = ps.length - 1; i >= 0; i--){
+      const p = ps[i]; p.life += dt;
+      const k = p.life / p.max; if (k >= 1){ ps.splice(i, 1); continue; }
+      if (p.life < 0) continue;
+      let a;
+      if (p.tx != null){ const e = k * k * (3 - 2 * k), s = Math.sin(k * Math.PI) * p.sw;
+        p.x = p.sx + (p.tx - p.sx) * e + s * Math.cos(p.a); p.y = p.sy + (p.ty - p.sy) * e + s * Math.sin(p.a); a = Math.min(1, k * 3); }
+      else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.f){ p.vx *= p.f; p.vy *= p.f; } a = 1 - k; }
+      if (p.tw != null) a *= .55 + .45 * Math.sin(p.life * .18 + p.tw);
+      g.fillStyle = 'rgba(' + p.c + ',' + (a * .22).toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r * 3.4, 0, 7); g.fill();
+      g.fillStyle = 'rgba(' + p.c + ',' + a.toFixed(3) + ')'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+    }
+    if (ps.length || spark) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
+  }
+  return {
+    converge(x, y, n, dur){ for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, d = Math.max(W, H) * (.45 + Math.random() * .4);
+      add({sx:x + Math.cos(a) * d, sy:y + Math.sin(a) * d, x:-99, y:-99, tx:x + (Math.random() - .5) * 16, ty:y + (Math.random() - .5) * 16, life:-Math.random() * dur * .35, max:dur, r:.9 + Math.random() * 2, c:COL[i % 4], sw:30 + Math.random() * 90, a:a + Math.PI / 2}); } },
+    burst(x, y, n){ for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 6.5; add({x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s, f:.94, life:0, max:40 + Math.random() * 45, r:.9 + Math.random() * 2.4, c:COL[i % 4]}); } },
+    sparkle(fn){ spark = fn; if (fn && !raf) raf = requestAnimationFrame(loop); },
+    stop(){ spark = null; ps.length = 0; if (raf > 0) cancelAnimationFrame(raf); raf = 0; removeEventListener('resize', size); }
+  };
+}
 function showTarot(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
@@ -3413,13 +3467,24 @@ function showTarot(){
   addEventListener('popstate', onPop);
   function close(fromPop){
     if (!alive) return; alive = false;
-    removeEventListener('devicemotion', onMotion); removeEventListener('popstate', onPop);
+    removeEventListener('devicemotion', onMotion); removeEventListener('popstate', onPop); fx.stop();
     if (!fromPop && history.state && history.state.tz) try{ history.back(); }catch(e){}
     ov.classList.remove('in'); setTimeout(() => ov.remove(), reduce ? 0 : 350);
   }
   closeBtn.addEventListener('click', () => close());
   ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.body.append(ov); requestAnimationFrame(() => { ov.classList.add('in'); closeBtn.focus({preventScroll:true}); });
+  const fx = tzFx(ov);
+  // 開く時：暗い幕に光の粒が集まり、まぶしく光ってから幕が消える
+  if (!reduce){
+    const veil = el('div', {class:'tz-veil', 'aria-hidden':'true'}); ov.append(veil);
+    const cx = innerWidth / 2, cy = innerHeight * .45;
+    fx.converge(cx, cy, 110, 58);
+    setTimeout(() => { if (!alive) return; fx.burst(cx, cy, 90); veil.classList.add('flash'); }, 1000);
+    setTimeout(() => veil.classList.add('out'), 1500);
+    setTimeout(() => veil.remove(), 2500);
+  }
+  const deckRect = () => (alive && deck && deck.isConnected) ? deck.getBoundingClientRect() : null;
 
   /* 傾き：スマホを傾けると、カードの山も少し傾く（縦持ち・横持ちとも重力の向きで判定） */
   let deck = null, base = null;
@@ -3484,10 +3549,11 @@ function showTarot(){
 
   /* 2. シャッフル → タップで1枚引く */
   async function shuffle(){
-    ov.scrollTo({top:0});
+    ov.scrollTo({top:0}); fx.sparkle(null);
     const {stage, cards} = stack(7);
     const hint = el('p', {class:'tz-hint', 'aria-live':'polite'}, 'シャッフル中…');
     body.replaceChildren(chip(), stage, hint);
+    requestAnimationFrame(() => stage.classList.add('aura'));   // 山のまわりを夜空の色にして、粒を光らせる
     for (let r = 0; r < 3 && alive; r++){
       cards.forEach((c, i) => c.style.transform = 'translate(' + ((i % 2 ? 1 : -1) * (40 + rnd(30))) + 'px,' + (rnd(20) - 10) + 'px) rotate(' + ((i % 2 ? 1 : -1) * (6 + rnd(10))) + 'deg)');
       await wait(260);
@@ -3497,6 +3563,7 @@ function showTarot(){
     if (!alive) return;
     hint.textContent = 'カードをタップして、1枚引いてください';
     deck.classList.add('ready'); deck.tabIndex = 0;
+    if (!reduce) fx.sparkle(deckRect);   // 引く前も、山のまわりに粒を少し漂わせる
     deck.setAttribute('role', 'button'); deck.setAttribute('aria-label', 'カードを1枚引く');
     const go = () => draw(cards, hint);
     deck.addEventListener('click', go, {once:true});
@@ -3514,12 +3581,16 @@ function showTarot(){
     let f = tzFace(t, rv, st, ink); fr.append(f); fr.style.borderColor = st.line || ink;
     hint.textContent = '';
     cards.slice(0, -1).forEach(c => { c.style.opacity = '0'; c.style.transform += ' translateY(40px)'; });
-    deck.classList.add('open');
+    deck.classList.add('open'); deck.parentNode.classList.add('aura');
     top.style.transform = 'rotateY(180deg)';
+    if (!reduce) setTimeout(() => { const r = deckRect(); if (r) fx.burst(r.left + r.width / 2, r.top + r.height / 2, 160); }, 260);
     await wait(450);
     await f.ready;
     deck.classList.add('flat');   // めくり終えたら3Dを外して、くっきり描く
     f.classList.add(st.draw ? 'draw' : 'tz-show');
+    // 出た後：カードがゆっくり浮き、縁が光り、金の粒が立ちのぼる
+    deck.classList.add('glow'); deck.parentNode.classList.add('glow');
+    if (!reduce) fx.sparkle(deckRect);
     await wait(1100);
     // 結果の画面で、同じカードをほかの画風に描き替えられるように
     const restyle = id => { st = tzStyle(id); const g = tzFace(t, rv, st, ink); fr.style.borderColor = st.line || ink;
@@ -4024,22 +4095,43 @@ function parseAbout(t){
   }
   return out;
 }
+/* ST の名刺の WORKS の中の店舗名を、その宿のページへのリンクにする（2026-12-02 本人「宿のリンクは、Works内の店舗名にリンク」。URL は本人が貼った物） */
+const STORES = [
+  [/(?:アジアン民宿\s*)?プチ白浜\s*別館/, 'https://asian.ps-co.jp/'],
+  [/(?:沖縄民宿\s*)?かりゆし(?:\s*本館)?/, 'https://ky-co.jp/'],
+  [/(?:シーサイド\s*ペンション\s*)?プチ白浜/, 'https://ps-co.jp/']
+];
+let STORE_LINKS = false;
+function storeText(t){
+  if (!STORE_LINKS) return t;
+  const out = []; let s = String(t);
+  while (s){
+    let best = null;
+    for (const [re, url] of STORES){ const m = s.match(re); if (m && (!best || m.index < best.m.index)) best = {m, url}; }
+    if (!best){ out.push(s); break; }
+    if (best.m.index) out.push(s.slice(0, best.m.index));
+    out.push(el('a', {class:'store', href:best.url, target:'_blank', rel:'noopener'}, best.m[0]));
+    s = s.slice(best.m.index + best.m[0].length);
+  }
+  return out;
+}
 function linesView(lines){
   const nodes = [], buf = [];
-  const flush = () => { if (buf.length){ nodes.push(el('ul', {class:'blist'}, buf.map(x => el('li', {}, x)))); buf.length = 0; } };
+  const flush = () => { if (buf.length){ nodes.push(el('ul', {class:'blist'}, buf.map(x => el('li', {}, storeText(x))))); buf.length = 0; } };
   for (const l of lines){
     const b = l.match(/^[・\-•‐*]\s*(.+)$/);
     if (b){ buf.push(b[1]); continue; }
     flush();
     // 「（A／B／C）」のように並んだものは、小さなタグにする
     const m = l.match(/^(.*?)[（(]([^）)]*[／/][^）)]*)[）)]\s*$/);
-    if (m){ nodes.push(el('p', {}, m[1])); nodes.push(el('div', {class:'tags'}, m[2].split(/[／/]/).map(x => el('span', {}, x.trim())))); }
-    else nodes.push(el('p', {}, l));
+    if (m){ nodes.push(el('p', {}, storeText(m[1]))); nodes.push(el('div', {class:'tags'}, m[2].split(/[／/]/).map(x => el('span', {}, storeText(x.trim()))))); }
+    else nodes.push(el('p', {}, storeText(l)));
   }
   flush();
   return nodes;
 }
-function aboutView(text){
+function aboutView(text, links){
+  STORE_LINKS = !!links;
   const a = parseAbout(text);
   const box = el('section', {class:'aboutx fade d3'},
     el('div', {class:'ax-eyebrow'}, a.secs.length ? 'WORKS' : 'ABOUT'),
@@ -4047,7 +4139,9 @@ function aboutView(text){
     a.secs.length ? el('div', {class:'works'}, el('div', {class:'wline', 'aria-hidden':'true'}, el('i')), a.secs.map((x, i) => el('article', {class:'work reveal', style:'--i:' + i},
       el('div', {class:'wno', 'aria-hidden':'true'}, String(i + 1).padStart(2, '0')),
       el('div', {class:'wbody'},
-        el('h3', {'aria-label':x.title}, [...x.title].map((ch, k) => el('span', {class:'ch', 'aria-hidden':'true', style:'--k:' + k}, ch === ' ' ? '\u00a0' : ch))),
+        (() => { const h = el('h3', {'aria-label':x.title}, [...x.title].map((ch, k) => el('span', {class:'ch', 'aria-hidden':'true', style:'--k:' + k}, ch === ' ' ? '\u00a0' : ch)));
+          const st = links && STORES.find(([re]) => re.test(x.title));
+          return st ? el('a', {class:'store-h', href:st[1], target:'_blank', rel:'noopener'}, h) : h; })(),
         linesView(x.lines)),
       el('div', {class:'wsweep', 'aria-hidden':'true'})))) : null);
   // 箇条書きとタグも、順番に出す
@@ -4357,7 +4451,10 @@ function renderVisitor(){
     memoryView(c),
     actions,
     mutualSlot,
-    isSTMain(c) ? shirahamaView() : null,
+    // 2026-12-02 本人「白浜の情報も無しで良い」「Worksを上に」「タロットは↓」→ 白浜の欄は出さず、WORKS をタロットより上に
+    c.about ? aboutView(c.about, isSTCard(c)) : null,
+    c.intro ? el('p', {class:'intro fade d3'}, c.intro) : null,
+    c.sections ? el('div', {class:'sections fade d3'}, c.sections.map(x => el('div', {class:'sec'}, el('h3', {}, x.head), el('p', {}, x.body)))) : null,
     (c.fortune && LS.get('mybday', '')) ? (() => {
       const [a, b2, d2] = LS.get('mybday', '').split('-').map(Number), now = new Date(Date.now() + 9 * 3600 * 1000);
       let t; try{ t = Work.read(a, b2, d2, [now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate()]).days[0]; }catch(e){ return null; }
@@ -4366,10 +4463,6 @@ function renderVisitor(){
     })() : null,
     c.fortune ? el('button', {class:'tcta fade d2', style:'--tz:' + tzInk(c.color), onclick:showTarot}, el('span', {class:'tc-ic', 'aria-hidden':'true'}), el('span', {class:'tc-t'}, el('span', {class:'tc-ai'}, 'AIにて制作'), el('span', {class:'tc-k'}, 'この出会いを、タロットで占う'), el('span', {class:'tc-s'}, '出会いの意味と、話のネタが出ます'))) : null,
     el('div', {class:'fade d2'}, contactRows(c)),
-    isSTMain(c) ? worksView() : null,
-    c.about ? aboutView(c.about) : null,
-    c.intro ? el('p', {class:'intro fade d3'}, c.intro) : null,
-    c.sections ? el('div', {class:'sections fade d3'}, c.sections.map(x => el('div', {class:'sec'}, el('h3', {}, x.head), el('p', {}, x.body)))) : null,
     promo,
     fortune,
     canSend ? send : null,
@@ -4428,10 +4521,8 @@ function ownerShow(){
         [['c','カジュアル','話のネタ（タロット）を案内する'],['b','ビジネス','タロットは案内しない']].map(([k, t, sub]) =>
           el('button', {class:'mode' + (mode === k ? ' on' : ''), 'aria-pressed': mode === k ? 'true' : 'false', onclick:()=>{ mode = k; LS.set('mode', k); drawQr(); }}, el('b', {}, t), el('small', {}, sub)))) : null,
       el('button', {class:'btn-main showbtn', onclick:()=>showCard(cur, url)}, '名刺を画面いっぱいに見せる'),
-      el('div', {class:'qrhead'}, el('span', {class:'t'}, isSTCard(cur) ? 'QRコード' : cur.label),el('span', {class:'s'}, '読み取ってもらう')),
-      el('button', {class:'qrbox', style:'display:block;width:100%;cursor:pointer', 'aria-label':'QRコードを全画面で表示', onclick:()=>fullQr(cur, url)}, qrSvg(url), el('div', {class:'url'}, url)),
-      el('div', {class:'tools'},
-        el('button', {class:'act primary', onclick:()=>fullQr(cur, url)}, icon('expand'), '全画面'),
+      // 2026-12-02 本人「QRコードは、大きく名刺を出した裏側から見せるだけで良い」→ ここの大きな QR の欄は出さない
+      el('div', {class:'tools', style:'grid-template-columns:1fr 1fr'},
         el('button', {class:'act', onclick:()=>shareCard(cur)}, icon('share'), 'リンクを送る'),
         el('a', {class:'act', href:url, target:'_blank', rel:'noopener'}, icon('eye'), '相手の画面')),
       url.length > 1100 ? el('div', {class:'msg info'}, 'この名刺は情報が多いので、QRコードが細かくなっています。読み取りにくいときは、紹介文を短くするか「全画面」で見せてください。') : null,
